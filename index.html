@@ -17,8 +17,43 @@ const clean=()=>{const u=new URL(location.href);for(const k of ['code','state','
 async function callback(){const u=new URL(location.href),code=u.searchParams.get('code'),state=u.searchParams.get('state'),error=u.searchParams.get('error');if(!code&&!error)return;clean();if(error){say('Authorization was denied: '+error,true);return}let p;try{p=JSON.parse(sessionStorage.getItem(AUTH)||'null')}catch{}sessionStorage.removeItem(AUTH);if(!p||p.state!==state||Date.now()-p.ts>600000){say('Invalid or expired OAuth state. Reconnect.',true);return}try{const body=new URLSearchParams({grant_type:'authorization_code',code,redirect_uri:CALLBACK,client_id:CLIENT,code_verifier:p.verifier});const r=await fetch(API+'/oauth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});const d=await r.json();if(!r.ok||!d.access_token)throw Error(d.error_description||d.error||'Token exchange failed');sessionStorage.setItem(TOK,JSON.stringify({access_token:d.access_token,expires:Date.now()+(Number(d.expires_in)||7776000)*1000-60000}));buttons();await importRoster()}catch(e){say('OAuth error: '+e.message,true)}};
 function rosterChars(obj){const out=new Map();const walk=(v,region='',depth=0)=>{if(!v||typeof v!=='object'||depth>6)return;if(Array.isArray(v)){v.forEach(x=>walk(x,region,depth+1));return}const r=String(v.region??v.regionId??region).toUpperCase(),name=v.characterName??v.character_name??v.name;if((r==='CE'||r==='NA')&&typeof name==='string'&&(v.class||v.className||v.itemLevel||v.ilvl||v.characterName)){out.set(r+':'+name.toLowerCase(),{name,region:r})}for(const [k,x] of Object.entries(v))if(x&&typeof x==='object'&&k!=='loadouts'&&k!=='logs')walk(x,r,depth+1)};walk(obj);return [...out.values()]}
 const slot=t=>{t=String(t||'').toLowerCase().replace(/[- ]/g,'_');return [/^weapon|main_hand/,/^helmet|head|helm/,/^shoulder|pauldron/,/^chest|armor|body|top/,/^pant|leg|bottom/,/^glove|hand|gauntlet/].findIndex(x=>x.test(t))};
-function gear(payload){const loads=Array.isArray(payload?.loadouts)?payload.loadouts:Array.isArray(payload)?payload:[payload];for(const load of loads){const lv=Array(6).fill(null),seen=new WeakSet();const walk=(o,hint='',depth=0)=>{if(!o||typeof o!=='object'||depth>8||seen.has(o))return;seen.add(o);if(Array.isArray(o)){o.forEach(x=>walk(x,hint,depth+1));return}const i=slot(o.slot??o.equipmentSlot??o.equipment_slot??o.position??hint);if(i>=0&&lv[i]==null){const x=Number(o.honingLevel??o.honing_level??o.upgradeLevel??o.enhancementLevel??o.refineLevel),il=Number(o.itemLevel??o.item_level??o.ilvl);if(Number.isInteger(x)&&x>=15&&x<=25)lv[i]=x;else if(Number.isInteger(il)&&il>=1750&&il<=1800&&(il-1750)%5===0)lv[i]=(il-1750)/5+15}for(const [k,v]of Object.entries(o))if(v&&typeof v==='object')walk(v,k,depth+1)};walk(load);if(lv.every(x=>Number.isInteger(x)))return lv}return null}
-async function importRoster(){say('Reading your visible roster...');const out=$('#preview');out.replaceChildren();try{const data=await call('/api/oauth/rosters'),chars=rosterChars(data);if(!chars.length)throw Error('Roster response received but character fields are not recognized. No data has been changed.');const ready=[],miss=[];for(const c of chars.slice(0,40)){say('Checking recorded gear for '+c.name+'...');try{const d=await call('/api/oauth/loadouts/'+encodeURIComponent(c.name)+'?region='+encodeURIComponent(c.region)),levels=gear(d);if(levels)ready.push({...c,levels});else miss.push(c.name)}catch(e){miss.push(c.name)}}const p=document.createElement('p');p.textContent=ready.length+' characters with complete supported gear, '+miss.length+' skipped.';out.append(p);if(ready.length){const table=document.createElement('table');table.innerHTML='<tr><th>Character</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>';for(const c of ready){const tr=document.createElement('tr');for(const t of [c.name,...c.levels.map(x=>'+'+x)]){const td=document.createElement('td');td.textContent=t;tr.append(td)}table.append(tr)}const wrap=document.createElement('div');wrap.className='scroll';wrap.append(table);out.append(wrap);const b=document.createElement('button');b.textContent='Import '+ready.length+' characters';b.onclick=()=>{if(!confirm('Import gear from Lost Ark Bible? Existing character gear will be updated.'))return;for(const c of ready){const x=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(x)x.levels=c.levels;else roster.push({name:c.name,levels:c.levels,target:1800})}render();say('Imported '+ready.length+' characters. Verify equipment against Lost Ark Bible.')};out.append(b)}if(miss.length){const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Skipped characters';d.append(s,document.createTextNode(miss.join(', ')));out.append(d)}say('Review the imported equipment preview before applying.')}catch(e){say('Import failed: '+e.message,true)}}
+function gear(payload) {
+  const slots={weapon:0,head:1,helmet:1,shoulder:2,upper_body:3,chest:3,lower_body:4,pants:4,hand:5,gloves:5};
+  const labels=["Weapon","Helmet","Shoulders","Chestpiece","Pants","Gloves"];
+  const loadouts=Array.isArray(payload?.loadouts)?payload.loadouts:Array.isArray(payload)?payload:[payload];
+  const candidates=loadouts.filter(l=>l&&typeof l==="object").sort((a,b)=>Number(b.lastUpdated||0)-Number(a.lastUpdated||0));
+  if(!candidates.length) return {levels:null,reason:"No recorded loadouts"};
+  let reason="";
+  for(const load of candidates){
+    const levels=Array(6).fill(null), problems=[];
+    const items=Array.isArray(load.items)?load.items:[];
+    for(const item of items){
+      const idx=slots[String(item?.slot||"").toLowerCase()];
+      if(idx===undefined||levels[idx]!==null) continue;
+      const id=String(item?.id??"");
+      if(idx===0 && id.startsWith("11351")){
+        problems.push("Sidereal weapon requires separate conversion");
+        continue;
+      }
+      if(!id.startsWith("13462")){
+        problems.push(labels[idx]+" is not recorded as T4.5 gear");
+        continue;
+      }
+      const honing=Number(item?.data?.honing);
+      if(!Number.isInteger(honing)||honing<15||honing>25){
+        problems.push(labels[idx]+" is outside supported +15 to +25 honing");
+        continue;
+      }
+      levels[idx]=honing;
+    }
+    if(levels.every(Number.isInteger)) return {levels,reason:"",source:load.classification||"recorded gear",updated:load.lastUpdated||null};
+    const missing=levels.map((n,i)=>n===null?labels[i]:null).filter(Boolean);
+    const description=problems.length?problems.join("; "):"Gear not found";
+    if(!reason)reason=description+(missing.length?" (missing: "+missing.join(", ")+")":"");
+  }
+  return {levels:null,reason:reason||"No complete supported T4.5 equipment"};
+}
+async function importRoster(){say('Reading your visible roster...');const out=$('#preview');out.replaceChildren();try{const data=await call('/api/oauth/rosters'),chars=rosterChars(data);if(!chars.length)throw Error('Roster response received but character fields are not recognized. No data has been changed.');const ready=[],miss=[];for(const c of chars.slice(0,40)){say('Checking recorded gear for '+c.name+'...');try{const d=await call('/api/oauth/loadouts/'+encodeURIComponent(c.name)+'?region='+encodeURIComponent(c.region)),parsed=gear(d);if(parsed.levels)ready.push({...c,levels:parsed.levels});else miss.push(c.name+': '+parsed.reason)}catch(e){miss.push(c.name+': '+e.message)}}const p=document.createElement('p');p.textContent=ready.length+' characters with complete supported gear, '+miss.length+' skipped.';out.append(p);if(ready.length){const table=document.createElement('table');table.innerHTML='<tr><th>Character</th>'+names.map(n=>'<th>'+n+'</th>').join('')+'</tr>';for(const c of ready){const tr=document.createElement('tr');for(const t of [c.name,...c.levels.map(x=>'+'+x)]){const td=document.createElement('td');td.textContent=t;tr.append(td)}table.append(tr)}const wrap=document.createElement('div');wrap.className='scroll';wrap.append(table);out.append(wrap);const b=document.createElement('button');b.textContent='Import '+ready.length+' characters';b.onclick=()=>{if(!confirm('Import gear from Lost Ark Bible? Existing character gear will be updated.'))return;for(const c of ready){const x=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(x)x.levels=c.levels;else roster.push({name:c.name,levels:c.levels,target:1800})}render();say('Imported '+ready.length+' characters. Verify equipment against Lost Ark Bible.')};out.append(b)}if(miss.length){const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Skipped characters';d.append(s,document.createTextNode(miss.join(', ')));out.append(d)}say('Gear detection updated for T4.5 equipment. Review the imported equipment before applying.')}catch(e){say('Import failed: '+e.message,true)}}
 $('#refresh').onclick=importRoster;$('#disconnect').onclick=()=>{sessionStorage.removeItem(TOK);sessionStorage.removeItem(AUTH);$('#preview').replaceChildren();buttons();say('Disconnected locally. Your saved roster remains. To revoke access at the provider, visit lostark.bible/me/apps.')};
 
 callback();
