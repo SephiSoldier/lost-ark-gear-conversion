@@ -412,6 +412,13 @@ window.GearPlannerExtensions=function(ctx){
     if(!$('#planner-overview')?.isConnected)return;
     refreshOverview();refreshCharacters();
   }
-  return {render};
+  function reloadCosts(){
+    try{
+      const latest=JSON.parse(localStorage.getItem('gearPlannerCostsV1')||'{}');
+      settings=latest&&typeof latest==='object'&&!Array.isArray(latest)?latest:{};
+    }catch{settings={}}
+    render();
+  }
+  return {render,reloadCosts};
 };
 })();
