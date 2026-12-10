@@ -153,6 +153,27 @@ window.GearPlannerExtensions=function(ctx){
     ];
     return lines.join('\n');
   }
+  function discordPlan(c){
+    if(!validLevels(c.levels))return '';
+    const target=ctx.selectedTarget(c),p=target===null?null:ctx.plan(c.levels,target);
+    const lines=[
+      '**'+String(c.name).replace(/[\r\n*_`~|]/g,'').slice(0,70)+' — Lost Ark Gear Planner**',
+      'Converted: **'+ctx.fmt(ctx.avg(c.levels))+' ilvl** · Target: **'+(target??'MAX (1815)')+'**'
+    ];
+    if(p&&p.cost){
+      lines.push('**Recommended honing ('+p.cost+' successful levels):**');
+      p.levels.forEach((value,i)=>{if(value>c.levels[i])lines.push('• '+ctx.names[i]+': +'+c.levels[i]+' → +'+value)});
+      lines.push('After upgrades: **'+ctx.fmt(ctx.avg(p.levels))+' ilvl**');
+    }else lines.push('**No upgrades needed**');
+    lines.push('https://lost-ark-gear-conversion-planner.onrender.com/');
+    lines.push('*Unofficial conversion estimate; verify in-game.*');
+    return lines.join('\n');
+  }
+  async function copyDiscordPlan(c,button){
+    const text=discordPlan(c),original=button.textContent;
+    try{await navigator.clipboard.writeText(text);button.textContent='Copied for Discord!';setTimeout(()=>button.textContent=original,1800)}
+    catch{window.prompt('Copy this Discord-ready plan:',text)}
+  }
   async function copyText(c,button){
     const contents=shareText(c);
     try{await navigator.clipboard.writeText(contents);button.textContent='Copied!';setTimeout(()=>button.textContent='Copy result',1800)}
@@ -263,22 +284,93 @@ window.GearPlannerExtensions=function(ctx){
     a.href=canvas.toDataURL('image/png');a.click();
   }
   const strip=el('details','roster-overview-details');strip.id='planner-overview';
+  const compare=el('details','roster-compare-details');compare.id='roster-compare';
+  const MILESTONES=[1800,1810,1815];
+  let comparisonTarget=1810;
+  try{const saved=Number(localStorage.getItem('gearPlannerComparisonTargetV1'));if(MILESTONES.includes(saved))comparisonTarget=saved}catch{}
+  const toMilestone=(c,m)=>{
+    const converted=ctx.avg(c.levels);
+    if(converted>=m-1e-8)return {levels:0,pieces:0,reached:true,after:converted};
+    const p=ctx.plan(c.levels,m);
+    if(!p)return {levels:null,pieces:null,reached:false,after:null};
+    return {levels:p.cost,pieces:p.levels.filter((n,i)=>n>c.levels[i]).length,reached:false,after:ctx.avg(p.levels)};
+  };
+  function milestoneData(roster){
+    return MILESTONES.map(m=>{
+      const all=roster.map(c=>({name:c.name,...toMilestone(c,m)}));
+      return {target:m,reached:all.filter(x=>x.reached).length,need:all.filter(x=>x.levels!==null&&x.levels>0).length,
+        total:all.reduce((sum,x)=>sum+(x.levels===null?0:x.levels),0),
+        unavailable:all.filter(x=>x.levels===null).length,characters:all};
+    });
+  }
+  function refreshComparison(roster,data){
+    compare.querySelectorAll('.compare-body').forEach(node=>node.remove());
+    const body=el('div','compare-body');
+    if(!roster.length){body.append(el('p','hint','Add characters to compare their progress toward each milestone.'));compare.append(body);return}
+    const controls=el('div','compare-toolbar'),label=el('label','compare-label','Compare toward');
+    const select=el('select');select.setAttribute('aria-label','Milestone to compare characters');
+    for(const n of MILESTONES)select.add(new Option(String(n)+' ilvl',String(n)));
+    select.value=String(comparisonTarget);
+    select.onchange=()=>{
+      comparisonTarget=Number(select.value);
+      try{localStorage.setItem('gearPlannerComparisonTargetV1',String(comparisonTarget))}catch{}
+      refreshComparison(roster,data);
+    };
+    label.append(select);controls.append(label,el('p','hint','Fewer successful honing levels means closer to the selected milestone.'));
+    body.append(controls);
+    const chosen=data.find(d=>d.target===comparisonTarget);
+    const lookup=new Map(chosen.characters.map(x=>[x.name.toLowerCase(),x]));
+    const sorted=roster.slice().sort((a,b)=>{
+      const x=lookup.get(a.name.toLowerCase()),y=lookup.get(b.name.toLowerCase());
+      const ax=x?.levels==null?Infinity:x.levels,by=y?.levels==null?Infinity:y.levels;
+      return ax-by||ctx.avg(b.levels)-ctx.avg(a.levels)||a.name.localeCompare(b.name);
+    });
+    const table=el('table','roster-preview milestone-comparison'),head=el('tr');
+    for(const h of ['Character','Converted ilvl','Target','Successful levels','Pieces to hone','Plan'])head.append(el('th','',h));table.append(head);
+    for(const c of sorted){
+      const metric=lookup.get(c.name.toLowerCase());
+      const tr=el('tr');
+      const nameCell=el('td','compare-name');
+      const pick=el('button','compare-open',c.name);pick.type='button';
+      pick.onclick=()=>{ctx.selectCharacter?.(c.name);document.querySelector('#roster > .character-card:not([hidden])')?.scrollIntoView({behavior:'smooth',block:'start'})};
+      const icon=window.GearDashboard?.makeClassIcon(c,ctx.iconForClass,'compare-class-icon');if(icon)nameCell.append(icon);
+      nameCell.append(pick);tr.append(nameCell);
+      tr.append(el('td','',ctx.fmt(ctx.avg(c.levels))),el('td','',String(comparisonTarget)));
+      tr.append(el('td',metric?.levels===null?'Unavailable':metric?.reached?'Reached':String(metric?.levels??'—')));
+      tr.append(el('td',metric?.pieces===null?'—':String(metric?.pieces??'—')));
+      const action=el('td');action.append(el('span','compare-status '+(metric?.reached?'compare-reached':metric?.levels===null?'compare-unavailable':'compare-pending'),metric?.reached?'✓ Reached':metric?.levels===null?'No path':'+'+metric.levels+' levels'));
+      tr.append(action);table.append(tr);
+    }
+    const sc=el('div','scroll');sc.append(table);body.append(sc);
+    const notice=el('p','hint','Plans assume successful honing levels only. Costs and chances are not included.');
+    body.append(notice);compare.append(body);
+  }
 
   function createUI(){
     const roster=$('#roster'),section=roster?.closest('#roster-section')||roster?.parentElement;
     if(!roster||!section)return;
     section.insertBefore(strip,section.querySelector('.workspace')||roster);
-    add(strip,el('summary','','View full roster overview'),el('p','hint','Check all characters, milestones and loadout freshness in one table.'));
+    section.insertBefore(compare,section.querySelector('.workspace')||roster);
+    add(strip,el('summary','','Roster summary & milestones'),el('p','hint','See how many characters have reached each milestone and how many successful upgrades remain in total.'));
+    add(compare,el('summary','','Compare characters & honing progress'));
   }
   let initialized=false;
   function refreshOverview(){
     strip.querySelectorAll('.overview-body').forEach(n=>n.remove());
     const body=el('div','overview-body');
     const roster=ctx.getRoster().filter(c=>validLevels(c.levels)).slice().sort((a,b)=>ctx.avg(b.levels)-ctx.avg(a.levels));
-    if(!roster.length){body.append(el('p','','Import a roster or add a character to see your overview.'));strip.append(body);return}
+    if(!roster.length){body.append(el('p','','Import a roster or add a character to see your overview.'));strip.append(body);refreshComparison([],[]);return}
     const scores=el('div','overview-badges');
-    for(const n of [1775,1800,1810])scores.append(el('span','overview-chip',roster.filter(c=>ctx.avg(c.levels)>=n).length+'/'+roster.length+' at '+n+'+'));
+    const data=milestoneData(roster);
+    for(const item of data){
+      const chip=el('div','milestone-summary');
+      chip.append(el('strong','',item.target+' ilvl'));
+      chip.append(el('span','',item.reached+'/'+roster.length+' reached'));
+      chip.append(el('small','',item.total+' successful levels remaining'+(item.unavailable?' · '+item.unavailable+' unavailable':'') ));
+      scores.append(chip);
+    }
     body.append(scores);
+    refreshComparison(roster,data);
     const table=el('table','roster-preview'),thead=el('tr');
     for(const h of ['Character','Current','Converted','Next target','Recorded gear'])thead.append(el('th','',h));
     table.append(thead);
@@ -310,8 +402,9 @@ window.GearPlannerExtensions=function(ctx){
       addendum.append(compareCard(c));
       const tools=el('div','share-row');
       const copy=el('button','secondary-btn','Copy result');copy.onclick=()=>copyText(c,copy);
+      const discord=el('button','secondary-btn discord-share-btn','Copy Discord plan');discord.onclick=()=>copyDiscordPlan(c,discord);
       const img=el('button','secondary-btn','Save PNG');img.onclick=()=>saveImage(c);
-      tools.append(copy,img);addendum.append(tools);card.append(addendum);
+      tools.append(copy,discord,img);addendum.append(tools);card.append(addendum);
     });
   }
   function render(){
