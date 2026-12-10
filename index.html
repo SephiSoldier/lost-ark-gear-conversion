@@ -23,10 +23,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #refresh{font-weight:700}
 #message{font-size:14px}
 #preview{max-width:100%}
-#preview .roster-preview th:nth-child(n+5),#preview .roster-preview td:nth-child(n+5){display:none}
-#preview .show-gear .roster-preview th:nth-child(n+5),#preview .show-gear .roster-preview td:nth-child(n+5){display:table-cell}
-#preview .roster-preview{min-width:660px}
-#preview .show-gear .roster-preview{min-width:1000px}
+#preview .roster-preview th:nth-child(n+7),#preview .roster-preview td:nth-child(n+7){display:none}
+#preview .show-gear .roster-preview th:nth-child(n+7),#preview .show-gear .roster-preview td:nth-child(n+7){display:table-cell}
+#preview .roster-preview{min-width:800px}
+#preview .show-gear .roster-preview{min-width:1220px}
 #preview .roster-preview select{max-width:210px}
 #preview .link-button{background:#273852;border-color:#3a577b;padding:8px 11px;margin:10px 10px 12px 0}
 #preview .import-commit{background:#5876e3;font-weight:700}
@@ -87,6 +87,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
 </style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"></head><body><main>
+<div id="floating-character-bar" class="floating-character-bar" hidden aria-label="Currently selected character">
+  <span id="floating-class-icon" class="floating-class-icon" aria-hidden="true">LA</span>
+  <div class="floating-character-copy">
+    <strong id="floating-character-name">Character</strong>
+    <small id="floating-character-ilvl">Converted ilvl</small>
+  </div>
+  <span id="floating-character-target" class="floating-character-target"></span>
+  <button id="floating-go-top" type="button" aria-label="Return to selected character overview">↑ Top</button>
+</div>
 <header class="site-header">
   <div class="brand-line"><div class="brand-sigil" aria-hidden="true">✦</div><div><span class="brand-eyebrow">Part 2 gear planning tools</span><h1>Lost Ark · Gear Conversion Planner</h1></div></div>
   <div class="row"><span class="site-credit">Created by <strong>SephiSoldier</strong></span><a class="discord" href="https://discord.com/invite/euc-lostark" target="_blank" rel="noopener noreferrer">💬 Join our Discord</a></div>
@@ -102,8 +111,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 </section>
 <section id="roster-section">
   <div class="section-heading"><span class="section-number">02</span><h2>Choose a character &amp; plan upgrades</h2></div>
-  <p class="hint">Select a character to see the current and converted ilvl, pick a target and view the recommended upgrades. Advanced tools are optional.</p>
-  <div class="row roster-actions"><button id="add">+ Add character manually</button></div>
+  <p class="hint">Select a character to see converted ilvl, compare gear and plan upgrades. You can hide the character list for more space.</p>
+  <div class="row roster-actions"><button id="add">+ Add character manually</button><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="roster-sidebar" aria-expanded="true">Hide character list</button></div>
   <div class="mobile-character-picker" id="mobile-character-picker">
     <label for="mobile-character-select">Selected character</label>
     <select id="mobile-character-select" aria-label="Select your character on mobile">
@@ -111,7 +120,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     </select>
   </div>
   <div class="workspace">
-    <aside class="roster-sidebar" aria-label="Choose a character">
+    <aside class="roster-sidebar" id="roster-sidebar" aria-label="Choose a character">
       <div class="roster-sidebar-head"><h3>Your characters</h3><span class="roster-count" id="roster-count">0</span></div>
       <input id="roster-search" type="search" placeholder="Search by name..." aria-label="Search characters"/>
       <div class="roster-filters" id="roster-filters" role="group" aria-label="Filter roster">
@@ -180,7 +189,17 @@ function metric(label,value,highlight=false){
 }
 function render(){
   const root=$('#roster');root.replaceChildren();
-  if(!roster.length){const p=document.createElement('p');p.textContent='No characters yet. Connect or add one manually.';root.append(p)}
+  if(!roster.length){
+    const empty=document.createElement('div');empty.className='planner-empty-state';
+    const emblem=document.createElement('span');emblem.className='empty-emblem';emblem.textContent='✦';emblem.setAttribute('aria-hidden','true');
+    const heading=document.createElement('h3');heading.textContent='Your roster starts here';
+    const message=document.createElement('p');message.textContent='Import your Lost Ark Bible characters to see converted ilvl and recommended upgrades, or create one manually.';
+    const buttons=document.createElement('div');buttons.className='empty-actions';
+    const connect=document.createElement('button');connect.type='button';connect.textContent='Import from Lost Ark Bible';
+    connect.onclick=()=>{const btn=$('#refresh').hidden?$('#connect'):$('#refresh');btn?.click();$('#import-section')?.scrollIntoView({block:'start',behavior:'smooth'})};
+    const manual=document.createElement('button');manual.type='button';manual.className='secondary-btn';manual.textContent='Add manually';manual.onclick=()=>$('#add').click();
+    buttons.append(connect,manual);empty.append(emblem,heading,message,buttons);root.append(empty);
+  }
   roster.forEach((c,i)=>{
     const s=document.createElement('section');s.className='character-card';
     const r=document.createElement('div');r.className='char-head';
@@ -322,6 +341,18 @@ function updateRosterNavigator(){
     if(className)window.GearDashboard?.applyTheme(button,c,iconForClass);
     nav.append(button);
   }
+  const emptyFilter=$('#roster-filter-empty');
+  if(roster.length&&!matching.length){
+    if(!emptyFilter){
+      const empty=document.createElement('div');empty.id='roster-filter-empty';empty.className='planner-empty-state filter-empty';
+      const glyph=document.createElement('span');glyph.className='empty-emblem';glyph.textContent='⌕';glyph.setAttribute('aria-hidden','true');
+      const heading=document.createElement('h3');heading.textContent='No matching characters';
+      const desc=document.createElement('p');desc.textContent='Try a different search or clear the current roster filter.';
+      const clear=document.createElement('button');clear.type='button';clear.textContent='Clear filters';
+      clear.onclick=()=>{activeRosterFilter='all';$('#roster-search').value='';updateRosterNavigator()};
+      empty.append(glyph,heading,desc,clear);$('#roster').append(empty);
+    }
+  }else if(emptyFilter)emptyFilter.remove();
   const mobileSelect=$('#mobile-character-select');
   if(mobileSelect){
     mobileSelect.replaceChildren();
@@ -342,6 +373,7 @@ function updateRosterNavigator(){
     card.hidden=roster[i]?.name!==activeCharacterName || !!(roster.length&&matching.length===0);
   });
   try{sessionStorage.setItem('gearPlannerActiveCharacter',activeCharacterName)}catch{}
+  refreshFloatingHeader();
 }
 document.querySelectorAll('#roster-filters [data-filter]').forEach(button=>{
   button.onclick=()=>{activeRosterFilter=button.dataset.filter;updateRosterNavigator()};
@@ -350,6 +382,56 @@ document.querySelectorAll('#roster-group-toggles [data-group]').forEach(button=>
   button.onclick=()=>{activeRosterGrouping=button.dataset.group;updateRosterNavigator()};
 });
 $('#roster-search').addEventListener('input',updateRosterNavigator);
+const SIDEBAR_STORAGE_KEY='gearPlannerSidebarVisibleV1';
+let sidebarVisible=true;
+try{sidebarVisible=localStorage.getItem(SIDEBAR_STORAGE_KEY)!=='false'}catch{}
+function updateSidebarDisplay(){
+  $('#roster-section').classList.toggle('sidebar-hidden',!sidebarVisible);
+  const control=$('#sidebar-toggle');
+  control.setAttribute('aria-expanded',String(sidebarVisible));
+  control.textContent=sidebarVisible?'Hide character list':'Show character list';
+}
+$('#sidebar-toggle').onclick=()=>{
+  sidebarVisible=!sidebarVisible;
+  try{localStorage.setItem(SIDEBAR_STORAGE_KEY,String(sidebarVisible))}catch{}
+  updateSidebarDisplay();
+};
+updateSidebarDisplay();
+function floatingVisibility(){
+  const bar=$('#floating-character-bar');
+  const current=document.querySelector('#roster > .character-card:not([hidden])');
+  if(!bar)return;
+  // Mobile already has a sticky character selector; avoid covering it.
+  if(!current||window.matchMedia('(max-width:650px)').matches){bar.hidden=true;return}
+  const area=current.getBoundingClientRect();
+  bar.hidden=!(area.top<8&&area.bottom>110);
+}
+function refreshFloatingHeader(){
+  const c=roster.find(x=>x.name===activeCharacterName);
+  const bar=$('#floating-character-bar');if(!bar)return;
+  if(!c){bar.hidden=true;return}
+  $('#floating-character-name').textContent=c.name;
+  $('#floating-character-ilvl').textContent='Converted '+fmt(avg(c.levels))+' ilvl';
+  const target=selectedTarget(c);
+  $('#floating-character-target').textContent=target==null?'MAX · 1815':'Target '+target;
+  const avatar=$('#floating-class-icon');avatar.textContent=c.name.trim().slice(0,2).toUpperCase()||'LA';
+  const className=iconForClass(c.classId);
+  if(className){
+    const img=document.createElement('img');img.src='class-icons/'+className+'.svg';img.alt='';
+    img.onerror=()=>{img.remove();avatar.textContent=c.name.trim().slice(0,2).toUpperCase()||'LA'};
+    avatar.replaceChildren(img);
+  }
+  window.GearDashboard?.applyTheme(bar,c,iconForClass);
+  floatingVisibility();
+}
+window.addEventListener('scroll',floatingVisibility,{passive:true});
+window.addEventListener('resize',floatingVisibility);
+$('#floating-go-top').onclick=()=>{
+  document.querySelector('#roster > .character-card:not([hidden])')?.scrollIntoView({
+    behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+    block:'start'
+  });
+};
 $('#mobile-character-select').onchange=()=>{
   activeRosterFilter='all';$('#roster-search').value='';
   activeCharacterName=$('#mobile-character-select').value;updateRosterNavigator();
@@ -417,6 +499,28 @@ function gear(payload){
   }
   return{levels:null,reason:reason||'No complete supported T4.5 equipment'};
 }
+function compareImportCharacter(c){
+  const before=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
+  if(!before)return {kind:'new',label:'New',description:'New character to add.',deltas:Array(6).fill(null),previous:null};
+  if(!Array.isArray(before.levels)||before.levels.length!==6)return {kind:'review',label:'Review',description:'Existing character does not have comparable recorded gear.',deltas:Array(6).fill(null),previous:before};
+  const deltas=c.levels.map((n,i)=>n-before.levels[i]);
+  const higher=deltas.filter(n=>n>0).length,lower=deltas.filter(n=>n<0).length;
+  const fromTs=Number(before.loadoutUpdated),toTs=Number(c.loadoutUpdated);
+  const oldMs=fromTs>1e11?fromTs:fromTs*1000,newMs=toTs>1e11?toTs:toTs*1000;
+  const olderSnapshot=oldMs>0&&newMs>0&&newMs<oldMs;
+  const statusPrefix=lower?'Some pieces are lower than your saved gear.':olderSnapshot?'Bible loadout is older than your saved copy.':before.manualEdits?'Existing manual edits will be replaced.':'';
+  if(lower||olderSnapshot||before.manualEdits){
+    return {kind:'review',label:'Review',description:statusPrefix+(higher?' '+higher+' piece(s) also increased.':''),deltas,previous:before};
+  }
+  if(higher)return {kind:'upgrade',label:'Improved',description:higher+' upgraded gear piece'+(higher===1?'':'s')+' detected.',deltas,previous:before};
+  const oldIlvl=Number(before.currentIlvl),newIlvl=Number(c.currentIlvl);
+  if(Number.isFinite(oldIlvl)&&Number.isFinite(newIlvl)&&oldIlvl>0&&newIlvl>0&&Math.abs(oldIlvl-newIlvl)>0.01){
+    return newIlvl<oldIlvl
+      ?{kind:'review',label:'Review',description:'Current roster ilvl decreased compared to your saved copy.',deltas,previous:before}
+      :{kind:'updated',label:'Updated',description:'Current roster ilvl increased without a change to the recorded conversion pieces.',deltas,previous:before};
+  }
+  return {kind:'same',label:'No change',description:'Gear honing levels match your saved character.',deltas,previous:before};
+}
 async function importRoster(){
   say('Reading your visible roster...');const out=$('#preview');out.replaceChildren();
   try{
@@ -431,6 +535,8 @@ async function importRoster(){
         else miss.push(c.name+': '+parsed.reason);
       }catch(e){miss.push(c.name+': '+e.message)}
     }
+    const comparisons=new Map(ready.map(c=>[c.region+':'+c.name.toLowerCase(),compareImportCharacter(c)]));
+    const getComparison=c=>comparisons.get(c.region+':'+c.name.toLowerCase());
     const summary=document.createElement('div');summary.className='import-summary';
     for(const entry of [
       [ready.length,'Ready to import','accent'],
@@ -445,14 +551,28 @@ async function importRoster(){
     }
     out.append(summary);
     if(ready.length){
+      const changes=document.createElement('div');changes.className='import-diff-summary';
+      const label=document.createElement('strong');label.textContent='Changes compared with your saved roster';
+      changes.append(label);
+      const counters=document.createElement('div');counters.className='import-diff-counters';
+      for(const [kind,text] of [['new','New'],['upgrade','Improved'],['updated','Updated'],['review','Review'],['same','Unchanged']]){
+        const count=ready.filter(c=>getComparison(c)?.kind===kind).length;
+        if(!count)continue;
+        const chip=document.createElement('span');chip.className='import-change import-change-'+kind;
+        chip.textContent=count+' '+text;counters.append(chip);
+      }
+      changes.append(counters);
+      const help=document.createElement('small');help.textContent='Green = improvement; amber = review before replacing saved gear. Hover or focus a change to see more detail.';
+      changes.append(help);out.append(changes);
       const table=document.createElement('table');table.className='roster-preview';
       const header=document.createElement('tr');
-      for(const heading of ['Character','Current ilvl','Converted ilvl','Gear status','Target',...names]){
+      for(const heading of ['Character','Change','Current ilvl','Converted ilvl','Gear status','Target',...names]){
         const th=document.createElement('th');th.textContent=heading;header.append(th);
       }
       table.append(header);
       for(const c of ready){
-        const tr=document.createElement('tr');
+        const diff=getComparison(c);
+        const tr=document.createElement('tr');tr.className='import-diff-row import-row-'+diff.kind;
         for(const t of [c.name,c.currentIlvl===null?'—':fmt(c.currentIlvl),fmt(avg(c.levels))]){
           const td=document.createElement('td');td.textContent=t;
           if(t===c.name){
@@ -462,11 +582,21 @@ async function importRoster(){
           }
           tr.append(td);
         }
+        const changeTd=document.createElement('td');changeTd.className='import-change-cell';
+        const changeChip=document.createElement('span');changeChip.className='import-change import-change-'+diff.kind;
+        changeChip.textContent=diff.label;changeChip.title=diff.description;changeChip.tabIndex=0;
+        changeChip.setAttribute('aria-label',diff.label+': '+diff.description);changeTd.append(changeChip);tr.append(changeTd);
         const statusTd=document.createElement('td');
         const badge=window.GearDashboard?.status(c);statusTd.append(badge||document.createTextNode('—'));tr.append(statusTd);
         const targetTd=document.createElement('td');
         targetTd.append(targetDropdown(c,c.targetMode,value=>{c.targetMode=value}));tr.append(targetTd);
-        for(const n of c.levels){const td=document.createElement('td');td.textContent='+'+n;tr.append(td)}
+        for(let i=0;i<c.levels.length;i++){
+          const n=c.levels[i],delta=diff.deltas[i];
+          const td=document.createElement('td');td.textContent='+'+n;
+          if(delta>0){td.className='import-piece-up';td.title=names[i]+': +'+diff.previous.levels[i]+' → +'+n}
+          else if(delta<0){td.className='import-piece-down';td.title=names[i]+': +'+diff.previous.levels[i]+' → +'+n+' (review)'}
+          tr.append(td);
+        }
         table.append(tr);
       }
       const wrap=document.createElement('div');wrap.className='scroll';wrap.append(table);out.append(wrap);
@@ -481,7 +611,7 @@ async function importRoster(){
           if(existing){existing.levels=c.levels;existing.currentIlvl=c.currentIlvl;existing.targetMode=c.targetMode;existing.loadoutUpdated=c.loadoutUpdated;existing.loadoutSource=c.loadoutSource;existing.advancedLevels=c.advancedLevels;existing.classId=c.classId||existing.classId||null;existing.manualEdits=false}
           else roster.push({name:c.name,levels:c.levels,currentIlvl:c.currentIlvl,targetMode:c.targetMode,loadoutUpdated:c.loadoutUpdated,loadoutSource:c.loadoutSource,advancedLevels:c.advancedLevels,classId:c.classId,manualEdits:false});
         }
-        render();say('Imported '+ready.length+' characters. Current and converted ilvl and targets are shown below.');
+        render();out.replaceChildren();say('Imported '+ready.length+' characters. Current and converted ilvl and targets are shown below.');
       };
       actions.append(b);out.append(actions);
     }
