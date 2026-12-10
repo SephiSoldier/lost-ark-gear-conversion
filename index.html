@@ -114,6 +114,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
         <button type="button" class="roster-filter" data-filter="1800" aria-pressed="false">1800+</button>
         <button type="button" class="roster-filter" data-filter="needs" aria-pressed="false">Needs honing</button>
       </div>
+      <div class="roster-group-toggles" id="roster-group-toggles" role="group" aria-label="Group characters">
+          <span>Group by</span>
+          <button type="button" class="roster-group-toggle" data-group="ilvl" aria-pressed="true">ilvl</button>
+          <button type="button" class="roster-group-toggle" data-group="class" aria-pressed="false">Class</button>
+        </div>
       <div id="roster-switcher" role="group" aria-label="Character list"></div>
     </aside>
     <div id="roster" aria-live="polite"></div>
@@ -123,7 +128,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
 <p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="honing-probability.js"></script><script src="enhancements.js?v=20261210-2"></script><script>
+</main><script src="honing-probability.js"></script><script src="enhancements.js?v=20261210-2"></script><script src="dashboard-extras.js?v=20261210-1"></script><script>
 (()=>{'use strict';
 const CLIENT='wy32v2bcawbnlnx737psangvcu',CALLBACK='https://lost-ark-gear-conversion-planner.onrender.com/',API='https://lostark.bible',AUTH='bible-pkce-v1',TOK='bible-token-v1',SAVE='gearPlanner';
 const names=['Weapon','Helmet','Shoulders','Chestpiece','Pants','Gloves'],cv=[1750,1755,1760,1765,1770,1785,1790,1795,1800,1810,1815],rar=['Legendary +0','Legendary +1','Legendary +2','Legendary +3','Legendary +4','Relic +2','Relic +3','Relic +4','Ancient +0','Ancient +2','Ancient +3'];
@@ -222,7 +227,9 @@ function render(){
     rename.onchange=()=>{const newName=rename.value.trim();if(newName){c.name=newName;activeCharacterName=newName;c.editorOpen=true;render()}};
     renameLabel.append(rename);editActions.append(renameLabel,del);editor.append(editActions,g);
     editor.ontoggle=()=>{if(editor.isConnected)c.editorOpen=editor.open};
-    s.append(editor);root.append(s)
+    s.append(editor);
+    window.GearDashboard?.decorateCharacter(s,c,{avg,fmt,selectedTarget,plan,names});
+    root.append(s)
   });
   save();
   if(enhancements)enhancements.render();
@@ -231,7 +238,7 @@ function render(){
 
 let activeCharacterName='';
 try{activeCharacterName=sessionStorage.getItem('gearPlannerActiveCharacter')||''}catch{}
-let activeRosterFilter='all';
+let activeRosterFilter='all',activeRosterGrouping='ilvl';
 const CLASS_ASSETS=new Set(['Aeromancer','Arcanist','Artillerist','Artist','Bard','Berserker','Breaker','Deadeye','Deathblade','Destroyer','Glaivier','Guardianknight','Gunlancer','Gunslinger','Machinist','Paladin','Reaper','Scrapper','Shadowhunter','Sharpshooter','Slayer','Sorceress','Souleater','Soulfist','Striker','Summoner','Valkyrie','Wardancer','Wildsoul']);
 const BIBLE_CLASS_ALIASES={
  arcana:'Arcanist',warlord:'Gunlancer',holyknight:'Paladin',holyknight_female:'Valkyrie',
@@ -262,11 +269,25 @@ function updateRosterNavigator(){
   const matchesFilter=c=>activeRosterFilter==='all'||(activeRosterFilter==='needs'
     ? selectedTarget(c)!==null
     : avg(c.levels)>=Number(activeRosterFilter));
-  const matching=roster.filter(c=>c.name.toLowerCase().includes(query)&&matchesFilter(c));
+  const levelCategory=c=>{const n=avg(c.levels);return n>=1810?0:n>=1800?1:n>=1775?2:3};
+  const groupName=c=>activeRosterGrouping==='class'?(iconForClass(c.classId)||'Unknown class'):['1810+ ilvl','1800–1809 ilvl','1775–1799 ilvl','Below 1775'][levelCategory(c)];
+  const matching=roster.filter(c=>c.name.toLowerCase().includes(query)&&matchesFilter(c)).slice().sort((a,b)=>
+    activeRosterGrouping==='class'
+      ?groupName(a).localeCompare(groupName(b))||avg(b.levels)-avg(a.levels)||a.name.localeCompare(b.name)
+      :levelCategory(a)-levelCategory(b)||avg(b.levels)-avg(a.levels)||a.name.localeCompare(b.name)
+  );
   if(matching.length&&!matching.some(c=>c.name===activeCharacterName))activeCharacterName=matching[0].name;
   if(!roster.length){const p=document.createElement('p');p.className='hint';p.textContent='Connect Lost Ark Bible or add your first character.';nav.append(p)}
   else if(!matching.length){const p=document.createElement('p');p.className='hint';p.textContent='No matching characters. Try another filter.';nav.append(p)}
+  let lastGroup='';
   for(const c of matching){
+    const group=groupName(c);
+    if(group!==lastGroup){
+      const label=document.createElement('div');label.className='roster-group-heading';
+      label.textContent=group;
+      const count=document.createElement('span');count.textContent=String(matching.filter(x=>groupName(x)===group).length);
+      label.append(count);nav.append(label);lastGroup=group;
+    }
     const button=document.createElement('button');button.type='button';button.className='roster-navitem'+(c.name===activeCharacterName?' active':'');
     button.setAttribute('aria-pressed',String(c.name===activeCharacterName));
     const avatar=document.createElement('span');avatar.className='nav-avatar';avatar.textContent=c.name.trim().slice(0,2).toUpperCase()||'LA';
@@ -282,6 +303,7 @@ function updateRosterNavigator(){
     const target=document.createElement('span');target.className='nav-target';
     target.textContent='Target '+(selectedTarget(c)??'Max reached');
     copy.append(title,conversion,target);
+    const freshness=window.GearDashboard?.status(c,true);if(freshness)copy.append(freshness);
     const chevron=document.createElement('span');chevron.className='nav-chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='›';
     button.append(avatar,copy,chevron);
     button.onclick=()=>{activeCharacterName=c.name;updateRosterNavigator()};
@@ -289,6 +311,8 @@ function updateRosterNavigator(){
   }
   for(const b of document.querySelectorAll('#roster-filters [data-filter]'))
     b.setAttribute('aria-pressed',String(b.dataset.filter===activeRosterFilter));
+  for(const b of document.querySelectorAll('#roster-group-toggles [data-group]'))
+    b.setAttribute('aria-pressed',String(b.dataset.group===activeRosterGrouping));
   document.querySelectorAll('#roster > .character-card').forEach((card,i)=>{
     card.hidden=roster[i]?.name!==activeCharacterName || !!(roster.length&&matching.length===0);
   });
@@ -296,6 +320,9 @@ function updateRosterNavigator(){
 }
 document.querySelectorAll('#roster-filters [data-filter]').forEach(button=>{
   button.onclick=()=>{activeRosterFilter=button.dataset.filter;updateRosterNavigator()};
+});
+document.querySelectorAll('#roster-group-toggles [data-group]').forEach(button=>{
+  button.onclick=()=>{activeRosterGrouping=button.dataset.group;updateRosterNavigator()};
 });
 $('#roster-search').addEventListener('input',updateRosterNavigator);
 $('#add').onclick=()=>{let n=1;while(roster.some(c=>c.name==='New character '+n))n++;activeCharacterName='New character '+n;roster.push({name:activeCharacterName,targetMode:'auto',levels:[21,21,21,21,21,21],editorOpen:true});render()};$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';render()}};
@@ -379,15 +406,23 @@ async function importRoster(){
     if(ready.length){
       const table=document.createElement('table');table.className='roster-preview';
       const header=document.createElement('tr');
-      for(const heading of ['Character','Current ilvl','Converted ilvl','Target',...names]){
+      for(const heading of ['Character','Current ilvl','Converted ilvl','Gear status','Target',...names]){
         const th=document.createElement('th');th.textContent=heading;header.append(th);
       }
       table.append(header);
       for(const c of ready){
         const tr=document.createElement('tr');
         for(const t of [c.name,c.currentIlvl===null?'—':fmt(c.currentIlvl),fmt(avg(c.levels))]){
-          const td=document.createElement('td');td.textContent=t;tr.append(td);
+          const td=document.createElement('td');td.textContent=t;
+          if(t===c.name){
+            td.className='import-character';
+            const ic=window.GearDashboard?.makeClassIcon(c,iconForClass,'import-class-icon');
+            if(ic)td.prepend(ic);
+          }
+          tr.append(td);
         }
+        const statusTd=document.createElement('td');
+        const badge=window.GearDashboard?.status(c);statusTd.append(badge||document.createTextNode('—'));tr.append(statusTd);
         const targetTd=document.createElement('td');
         targetTd.append(targetDropdown(c,c.targetMode,value=>{c.targetMode=value}));tr.append(targetTd);
         for(const n of c.levels){const td=document.createElement('td');td.textContent='+'+n;tr.append(td)}
