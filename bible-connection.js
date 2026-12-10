@@ -29,7 +29,8 @@ function token(){
 function storeToken(value,expiresIn){
  if(typeof value!=="string"||!value)throw Error("Missing access token");
  const seconds=Number(expiresIn);
- const duration=Number.isFinite(seconds)&&seconds>0?Math.max(30,seconds):3600;
+ // Preserve the original client fallback for providers that omit expires_in.
+ const duration=Number.isFinite(seconds)&&seconds>0?Math.max(30,seconds):7776000;
  const record={access_token:value,expires:Date.now()+duration*1000-30000};
  safeSet(sessionStorage,SESSION,JSON.stringify(record));
  safeSet(localStorage,PREVIOUS,"yes");
