@@ -1,0 +1,58 @@
+/* Roster insights & local portability • responsive presentation */
+#planner-overview,#roster-compare{border-radius:14px;background:linear-gradient(145deg,#172941,#15253b);border:1px solid #3c5374;margin:13px 0;padding:16px}
+#planner-overview>summary,#roster-compare>summary{color:#d8eaff;font-weight:800;font-size:14px;cursor:pointer}
+#planner-overview .overview-body,#roster-compare .compare-body{margin:12px 0 2px}
+#planner-overview .overview-badges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:12px 0 16px}
+#planner-overview .milestone-summary{display:flex;flex-direction:column;gap:7px;min-width:0;padding:15px 14px;background:linear-gradient(135deg,#223d58,#192c45);border:1px solid #466185;border-radius:12px}
+#planner-overview .milestone-summary strong{font-size:15px;color:#c6e1ff;font-weight:850;font-variant-numeric:tabular-nums}
+#planner-overview .milestone-summary span{color:#8ae0bb;font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+#planner-overview .milestone-summary small{color:#b5c7e0;font-size:12px;line-height:1.45}
+#roster-compare .compare-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 0}
+#roster-compare .compare-label{display:flex;align-items:center;gap:12px;color:#bccce3;font-weight:750;font-size:13px}
+#roster-compare .compare-label select{min-width:144px;min-height:40px;border-radius:9px;border-color:#58749e;background:#273c5e;font-weight:800}
+#roster-compare .compare-toolbar .hint{font-size:12px;margin:0;color:#a8bdd9}
+#roster-compare .milestone-comparison{min-width:710px}
+#roster-compare .milestone-comparison th{position:sticky;top:0;background:#1a2d44;color:#adc4e4;font-size:11px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+#roster-compare .milestone-comparison td{font-variant-numeric:tabular-nums}
+#roster-compare .compare-name{white-space:nowrap;min-width:125px}
+#roster-compare .compare-class-icon{width:24px;height:24px;object-fit:contain;filter:brightness(0) invert(1);vertical-align:middle;margin-right:8px}
+#roster-compare .compare-open{font-size:12px;line-height:1.3;letter-spacing:0;border:0;background:transparent;color:#bfd6fa;font-weight:800;text-decoration:underline;text-decoration-color:rgba(143,187,255,.35);text-underline-offset:3px;padding:4px;box-shadow:none}
+#roster-compare .compare-open:hover{background:#283f60;box-shadow:none;color:#fff;transform:none}
+#roster-compare .compare-status{display:inline-flex;white-space:nowrap;border:1px solid #526783;border-radius:8px;background:#223750;color:#c5d6e8;padding:5px 8px;font-size:11px;font-weight:800}
+#roster-compare .compare-status.compare-reached{background:#1b3d34;border-color:#4e8971;color:#92eabf}
+#roster-compare .compare-status.compare-unavailable{background:#3e3033;border-color:#8f6874;color:#ebb5be}
+#roster-compare .compare-status.compare-pending{background:#2c3450;border-color:#566d9a;color:#c3d4ff}
+#roster-compare .compare-body>.hint{font-size:11px;color:#a5bad6;margin:11px 0 0}
+#roster .discord-share-btn{background:linear-gradient(110deg,#3b4eab,#5262d1);border:1px solid #818eeb;color:#fff}
+#roster .discord-share-btn:hover{background:linear-gradient(110deg,#5366c1,#6573e4);border-color:#aab8ff}
+#roster-management .backup-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0 6px}
+#roster-management .backup-actions button{min-height:42px}
+#roster-management .backup-actions #backup-export{background:linear-gradient(125deg,#2c5e5a,#336b73);border-color:#519b8e;color:#eafdf7;font-weight:800}
+#roster-management .backup-actions #backup-import{background:#293c5b;border:1px solid #577399}
+#roster-management .backup-actions #reset{margin-left:auto;background:#573940;border:1px solid #a36976}
+#roster-management .backup-feedback{font-size:12px;min-height:18px;color:#8ce5b7;margin:10px 0 0}
+#roster-management .backup-feedback.backup-error{color:#f3be91}
+#preview .import-apply-label{display:flex;align-items:center;gap:6px;max-width:max-content;margin:6px 0 0;color:#d0def2;font-size:11px;font-weight:800;cursor:pointer}
+#preview .import-apply-label input{accent-color:#86d3b5;width:15px;height:15px;margin:0;cursor:pointer;min-width:0;padding:0}
+#preview .import-row-review .import-apply-label{color:#f4d0a2}
+#preview .import-row-review .import-apply-label input{accent-color:#e4ba70}
+#preview .import-actions .import-commit:disabled{opacity:.5;cursor:not-allowed}
+#preview .import-diff-summary{border-color:#4d6586}
+#preview .import-diff-summary:has(.import-change-review){border-color:#956e47}
+#preview .import-row-review .import-change-cell{background:rgba(166,115,59,.065)}
+@media(max-width:850px){
+ #planner-overview .overview-badges{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #planner-overview .milestone-summary{padding:11px 9px}
+ #planner-overview .milestone-summary span{font-size:15px}
+}
+@media(max-width:650px){
+ #planner-overview .overview-badges{grid-template-columns:1fr}
+ #planner-overview .milestone-summary{display:grid;grid-template-columns:110px 1fr;gap:4px 12px;align-items:center}
+ #planner-overview .milestone-summary small{grid-column:2}
+ #planner-overview .milestone-summary span{font-size:16px}
+ #roster-compare .compare-toolbar{align-items:flex-start}
+ #roster-management .backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #roster-management .backup-actions button{min-width:0;font-size:12px;padding:10px 7px}
+ #roster-management .backup-actions #reset{margin:0}
+ #preview .import-apply-label{padding:3px 0}
+}
