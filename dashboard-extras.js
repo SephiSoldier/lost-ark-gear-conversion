@@ -157,11 +157,14 @@ function decorateCharacter(card,c,ctx){
  if(best&&best.cost)header.append(make("span","plan-tag",best.cost+" level"+(best.cost===1?"":"s")));
  recommendation.append(header);
  if(target==null){
-   recommendation.append(make("strong","plan-title","Maximum supported conversion reached"),make("p","plan-description","No additional honing is needed within the supported conversion range."));
+   recommendation.classList.add("plan-complete");
+   const completion=make("span","complete-symbol","✦");completion.setAttribute("aria-hidden","true");recommendation.append(completion);
+   recommendation.append(make("strong","plan-title","Maximum supported conversion reached"),make("p","plan-description","You're at the highest supported conversion milestone (1815). No further upgrades are needed for this planner."));
  }else if(!best){
    recommendation.append(make("strong","plan-title","Target unavailable"),make("p","plan-description","The selected target is outside the available upgrade range."));
  }else if(best.cost===0){
-   recommendation.append(make("strong","plan-title","Target already reached"),make("p","plan-description","Your gear already meets the chosen converted item level."));
+   recommendation.classList.add("plan-complete");
+   recommendation.append(make("strong","plan-title","Target already reached"),make("p","plan-description","Your current gear already meets the selected target. Nothing needs to be honed."));
  }else{
    recommendation.append(make("strong","plan-title",ctx.fmt(current)+"  →  "+ctx.fmt(ctx.avg(best.levels))+" ilvl"));
    recommendation.append(make("p","plan-description","Upgrade the highlighted pieces to reach "+target+" with the fewest successful honing levels."));
@@ -177,17 +180,32 @@ function decorateCharacter(card,c,ctx){
 
  const section=make("div","gear-showcase");
  const titleRow=make("div","gear-showcase-head");
- titleRow.append(make("h4","","CURRENT EQUIPMENT"),make("span","",best?.cost?"Golden borders = recommended upgrades":"Six conversion pieces"));
+ titleRow.append(make("h4","","CURRENT EQUIPMENT"),make("span","","Select a piece to inspect its upgrade"));
  section.append(titleRow);
  const grid=make("div","gear-showcase-grid");
  c.levels.forEach((level,i)=>{
    const chosen=Boolean(best&&best.levels[i]>level);
-   const item=make("div","gear-slot"+(chosen?" is-upgrade":""));
-   if(chosen)item.title="Recommended: +"+level+" → +"+best.levels[i];
+   const item=make("button","gear-slot"+(chosen?" is-upgrade":""));item.type="button";
+   const after=chosen?best.levels[i]:level;
+   const gain=(ctx.level(after)-ctx.level(level))*(i===0?6:2)/16;
+   item.setAttribute("aria-label",labels[i]+", currently +"+level+(chosen?", recommended +"+after+", adds "+ctx.fmt(gain)+" converted ilvl":", no upgrade recommended")+". Select for details.");
+   item.setAttribute("aria-expanded","false");
    const art=make("span","gear-icon-wrap");art.append(icon(i));item.append(art);
    item.append(make("span","gear-label",labels[i]));
    item.append(make("strong","gear-value","+"+level));
    if(chosen)item.append(make("small","gear-next","→ +"+best.levels[i]));
+   const tooltip=make("span","gear-tooltip");tooltip.setAttribute("role","tooltip");
+   tooltip.append(make("strong","gear-tooltip-title",labels[i]));
+   const values=make("span","gear-tooltip-values");
+   values.append(make("span","","Current +"+level),make("span","",chosen?"Recommended +"+after:"No upgrade needed"));
+   tooltip.append(values,make("span","gear-tooltip-gain",chosen?"+"+ctx.fmt(gain)+" converted ilvl":"No additional ilvl required"));
+   item.append(tooltip);
+   item.onclick=()=>{
+     const open=item.getAttribute("aria-expanded")!=="true";
+     grid.querySelectorAll(".gear-slot").forEach(el=>el.setAttribute("aria-expanded","false"));
+     item.setAttribute("aria-expanded",String(open));
+   };
+   item.onkeydown=e=>{if(e.key==="Escape"){item.setAttribute("aria-expanded","false");item.focus()}};
    grid.append(item);
  });
  section.append(grid);recommendation.after(section);
