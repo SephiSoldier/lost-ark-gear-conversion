@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"><link rel="stylesheet" href="bible-sync.css?v=20261210-1"></head><body><main>
 <div id="floating-character-bar" class="floating-character-bar" hidden aria-label="Currently selected character">
   <span id="floating-class-icon" class="floating-class-icon" aria-hidden="true">LA</span>
   <div class="floating-character-copy">
@@ -115,7 +115,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   </div>
   <p id="bible-sync-state" class="bible-sync-state" role="status">Checking connection...</p>
   <p id="message" class="status" role="status">Not connected.</p><div id="preview"></div>
-  <details class="roster-management"><summary>Privacy &amp; connection details</summary><p>Lost Ark Bible OAuth uses the <code>rosters</code> and <code>loadouts</code> scopes. Hidden characters and unavailable recorded equipment cannot be imported. No passwords are requested; access tokens are only stored in this browser session. Revoke authorization in your Lost Ark Bible account if needed.</p></details>
+  <details class="roster-management"><summary>Privacy &amp; connection details</summary><p>Lost Ark Bible OAuth uses the <code>rosters</code> and <code>loadouts</code> scopes. Hidden characters and unavailable recorded equipment cannot be imported. No passwords are requested. By default, access tokens remain in the current browser session. If you enable 'Keep Lost Ark Bible connected', the read-only roster token is also saved on this device until expiration; this option is not recommended on shared devices. You can disconnect here or revoke authorization in your Lost Ark Bible account.</p></details>
 </section>
 <section id="roster-section">
   <div class="section-heading"><span class="section-number">02</span><h2>Choose a character &amp; plan upgrades</h2></div>
@@ -166,7 +166,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
 <p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="bible-connection.js?v=20261210-1"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261210-4"></script><script src="dashboard-extras.js?v=20261210-3"></script><script>
+</main><script src="bible-connection.js?v=20261210-2"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261210-4"></script><script src="dashboard-extras.js?v=20261210-3"></script><script>
 (()=>{'use strict';
 const CLIENT='wy32v2bcawbnlnx737psangvcu',CALLBACK='https://lost-ark-gear-conversion-planner.onrender.com/',API='https://lostark.bible',AUTH='bible-pkce-v1',TOK='bible-token-v1',SAVE='gearPlanner';
 const names=['Weapon','Helmet','Shoulders','Chestpiece','Pants','Gloves'],cv=[1750,1755,1760,1765,1770,1785,1790,1795,1800,1810,1815],rar=['Legendary +0','Legendary +1','Legendary +2','Legendary +3','Legendary +4','Relic +2','Relic +3','Relic +4','Ancient +0','Ancient +2','Ancient +3'];
@@ -519,7 +519,7 @@ function buttons(){
   else if(connectionKnown()){status.textContent='● Reconnect to resume gear updates. Your saved characters and targets are still here.'}
   else status.textContent='● Not connected. Import your roster to receive gear updates.';
 }
-let syncing=false;
+let syncing=false,lastAutoAttempt=0;
 $('#bible-remember').onchange=()=>{
   bibleConnection.remember($('#bible-remember').checked);
   buttons();
@@ -653,7 +653,9 @@ function applySafeBibleChanges(ready,comparisons){
 async function importRoster({automatic=false,force=false}={}){
   if(syncing)return;
   if(automatic&&(!bibleConnection.shouldRefresh(force)||document.visibilityState==='hidden'))return;
+  if(automatic&&!force&&Date.now()-lastAutoAttempt<2*60*1000)return;
   if(!token()){buttons();return}
+  if(automatic)lastAutoAttempt=Date.now();
   syncing=true;buttons();
   say(automatic?'Checking your connected roster for gear updates...':'Reading your visible roster...');
   const out=$('#preview');out.replaceChildren();
