@@ -360,7 +360,7 @@ document.querySelectorAll('#mobile-planner-nav [data-jump]').forEach(button=>{
    if(section==='gear')window.GearDashboard?.setViewMode('detailed');
    const selector=section==='import'?'#import-section':
       section==='character'?'#mobile-character-picker':
-      section==='gear'?'#roster .gear-comparison':'#roster .character-card:not([hidden])';
+      section==='gear'?'#roster .character-card:not([hidden]) .gear-comparison':'#roster .character-card:not([hidden])';
    const node=document.querySelector(selector);
    const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
    node?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
