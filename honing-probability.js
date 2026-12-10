@@ -88,6 +88,24 @@ window.HoningProbability=function(ctx){
    const selectLabel=node('label','Choose a scenario','scenario-label'),select=node('select');select.setAttribute('aria-label','Honing scenario for '+c.name);
    for(const [key,title] of OPTIONS)select.add(new Option(title,key));
    select.value=selected.get(c.name)||'average';selectLabel.append(select);body.append(selectLabel);
+   const chart=node('div',undefined,'probability-chart');
+   chart.append(node('h4','Honing attempts · five scenarios','probability-chart-title'));
+   const bars=node('div',undefined,'probability-bars'),barButtons=new Map();
+   const shortNames={perfect:'Perfect',lucky:'Lucky',average:'Average',unlucky:'Unlucky',worst:'Worst case'};
+   const limit=Math.max(1,total.worst);
+   for(const [key] of OPTIONS){
+    const button=node('button',undefined,'probability-bar');button.type='button';button.dataset.scenario=key;
+    button.setAttribute('aria-label',shortNames[key]+': '+fmt(total[key])+' attempts');
+    const label=node('span',shortNames[key],'probability-bar-label');
+    const track=node('span',undefined,'probability-bar-track');
+    const fill=node('span',undefined,'probability-bar-fill');
+    fill.style.width=Math.max(0,Math.min(100,total[key]/limit*100)).toFixed(2)+'%';
+    track.append(fill);button.append(label,track,node('strong',fmt(total[key]),'probability-bar-number'));
+    button.onclick=()=>{select.value=key;selected.set(c.name,key);update()};
+    bars.append(button);barButtons.set(key,button);
+   }
+   chart.append(bars,node('p','Tap a bar to inspect its per-piece estimate. Bars show relative attempts, not success probability.','probability-chart-hint'));
+   body.append(chart);
    const main=node('div',undefined,'probability-main'),table=node('table',undefined,'compare-table'),header=node('tr');
    ['Scenario','Total attempts','Gold (optional)'].forEach(s=>header.append(node('th',s)));table.append(header);
    for(const [key,title]of OPTIONS){
@@ -103,6 +121,7 @@ window.HoningProbability=function(ctx){
     const wrapper=node('div',undefined,'scroll');wrapper.append(detail);main.append(wrapper);
     if(key==='lucky'||key==='unlucky')main.append(node('small','Per-piece percentiles are separate and do not necessarily add up to the combined percentile.'));
     for(const row of table.querySelectorAll('tr[data-scenario]'))row.classList.toggle('probability-selected',row.dataset.scenario===key);
+    for(const [scenario,button] of barButtons)button.setAttribute('aria-pressed',String(scenario===key));
    }
    select.onchange=()=>{selected.set(c.name,select.value);update()};update();
    body.append(node('small','Illustrative estimates only. Confirm your real odds, remaining pity and game modifiers before relying on these results.'));
