@@ -170,16 +170,16 @@ window.GearPlannerExtensions=function(ctx){
     const a=document.createElement('a');a.download='lost-ark-'+String(c.name).replace(/[^a-z0-9_-]/gi,'_')+'-conversion.png';
     a.href=canvas.toDataURL('image/png');a.click();
   }
-  const strip=el('section','',undefined);strip.id='planner-overview';
-  const costs=el('section','',undefined);costs.id='planner-costs';
+  const strip=el('details','roster-overview-details');strip.id='planner-overview';
+  const costs=el('details','advanced-costs');costs.id='planner-costs';
   function createUI(){
-    const roster=$('#roster'),section=roster?.parentElement;
+    const roster=$('#roster'),section=roster?.closest('#roster-section')||roster?.parentElement;
     if(!roster||!section)return;
-    section.insertBefore(strip,roster);
+    section.insertBefore(strip,section.querySelector('.workspace')||roster);
     section.parentElement.insertBefore(costs,section.nextSibling);
-    add(strip,el('h2','', 'Roster conversion overview'),el('p','', 'Quick overview of the currently imported or manually entered characters.'));
-    add(costs,el('h2','', 'Honing cost model (optional)'));
-    const details=el('details','extra-details'),head=el('summary','','Configure your own gold and materials assumptions');
+    add(strip,el('summary','','View full roster overview'),el('p','hint','Check all characters, milestones and loadout freshness in one table.'));
+    add(costs,el('summary','','Advanced: Honing cost model (optional)'));
+    const details=el('div','advanced-cost-body'),head=el('h3','','Configure your gold and materials assumptions');
     add(details,head,el('p','', 'Enter your personal expected totals per SUCCESSFUL honing level, including failed attempts if relevant. All values start at zero: the tool does not guess live prices, drop rates or market costs.'));
     const grid=el('div','cost-field-grid');
     for(const [key,labelText]of fields){
