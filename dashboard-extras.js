@@ -26,10 +26,110 @@ function makeClassIcon(c,getClass,cls="preview-class-icon"){
  const name=getClass?.(c?.classId);if(!name)return null;
  const img=make("img",cls);img.src="class-icons/"+name+".svg";img.alt="";img.loading="lazy";img.decoding="async";img.onerror=()=>img.remove();return img;
 }
+
+/* Presentation preferences, class color accents, and visual honing comparisons. */
+const VIEW_KEY="gearPlannerVisualModeV2";
+let viewMode="detailed";
+try{if(localStorage.getItem(VIEW_KEY)==="compact")viewMode="compact"}catch{}
+const groups=[
+ {names:["Berserker","Destroyer","Gunlancer","Paladin","Slayer","Valkyrie","Guardianknight"],accent:"#f1b878",glow:"rgba(235,162,94,.22)",surface:"#493224"},
+ {names:["Arcanist","Summoner","Bard","Sorceress"],accent:"#cfb3fc",glow:"rgba(171,129,244,.23)",surface:"#352948"},
+ {names:["Wardancer","Scrapper","Soulfist","Glaivier","Striker","Breaker"],accent:"#80dec6",glow:"rgba(87,210,174,.22)",surface:"#193e3f"},
+ {names:["Deathblade","Shadowhunter","Reaper","Souleater"],accent:"#e2a2cd",glow:"rgba(216,113,176,.21)",surface:"#423046"},
+ {names:["Sharpshooter","Deadeye","Artillerist","Machinist","Gunslinger"],accent:"#9ac8fc",glow:"rgba(107,159,238,.22)",surface:"#243f59"},
+ {names:["Aeromancer","Artist","Wildsoul"],accent:"#97deee",glow:"rgba(100,196,226,.20)",surface:"#244658"}
+];
+function palette(c,getClass){
+ const className=getClass?.(c?.classId)||"";
+ return groups.find(g=>g.names.includes(className))||{accent:"#a7bff3",glow:"rgba(130,160,230,.16)",surface:"#283e61"};
+}
+function applyTheme(element,c,getClass){
+ const v=palette(c,getClass);
+ element.style.setProperty("--class-accent",v.accent);
+ element.style.setProperty("--class-glow",v.glow);
+ element.style.setProperty("--class-surface",v.surface);
+ element.classList.add("class-tinted");
+}
+function setViewMode(next){
+ viewMode=next==="compact"?"compact":"detailed";
+ try{localStorage.setItem(VIEW_KEY,viewMode)}catch{}
+ document.querySelectorAll("#roster > .character-card").forEach(card=>{card.dataset.view=viewMode});
+ document.querySelectorAll(".visual-mode-button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===viewMode)));
+}
+function viewToolbar(){
+ const wrap=make("div","view-toolbar");
+ wrap.setAttribute("role","group");wrap.setAttribute("aria-label","Choose character detail level");
+ for(const [mode,label] of [["compact","Compact"],["detailed","Detailed"]]){
+  const button=make("button","visual-mode-button",label);
+  button.type="button";button.dataset.mode=mode;button.setAttribute("aria-pressed",String(mode===viewMode));
+  button.onclick=()=>setViewMode(mode);
+  wrap.append(button);
+ }
+ return wrap;
+}
+function gearPlate(levels,previous,after=false){
+ const panel=make("div","comparison-panel"+(after?" comparison-future":""));
+ panel.append(make("span","comparison-heading",after?"AFTER RECOMMENDED UPGRADES":"CURRENT GEAR"));
+ const list=make("div","comparison-items");
+ for(let i=0;i<6;i++){
+  const changed=after&&previous[i]!==levels[i];
+  const entry=make("div","comparison-item"+(changed?" changed":""));
+  const artwork=make("span","comparison-icon");artwork.append(icon(i));
+  const copy=make("div","comparison-copy");
+  copy.append(make("span","",labels[i]),make("strong","",String("+"+levels[i])));
+  entry.append(artwork,copy);
+  if(changed)entry.append(make("span","comparison-boost","+"+(levels[i]-previous[i])));
+  list.append(entry);
+ }
+ panel.append(list);return panel;
+}
+function beforeAfter(c,best){
+ const out=make("div","gear-comparison visual-detail");
+ const top=make("div","comparison-title-row");
+ top.append(make("h4","","BEFORE / AFTER"),make("span","",best?.cost?"Highlighted = planned improvement":"No additional upgrade planned"));
+ out.append(top);
+ const columns=make("div","comparison-columns");
+ columns.append(gearPlate(c.levels,c.levels));
+ const arrow=make("span","comparison-separator","→");arrow.setAttribute("aria-hidden","true");columns.append(arrow);
+ columns.append(gearPlate(best?.levels||c.levels,c.levels,true));
+ out.append(columns);
+ return out;
+}
+function honingRoute(c,best,ctx){
+ const detail=make("details","honing-route visual-detail");
+ const steps=[];
+ if(best&&best.cost){
+  for(let i=0;i<6;i++)for(let level=c.levels[i]+1;level<=best.levels[i];level++){
+   const gain=(ctx.level(level)-ctx.level(level-1))*(i===0?6:2)/16;
+   steps.push({slot:i,from:level-1,to:level,gain});
+  }
+ }
+ const summary=make("summary","","VISUAL HONING ROUTE");
+ const count=make("span","route-count",steps.length+" successful "+(steps.length===1?"level":"levels"));summary.append(count);detail.append(summary);
+ if(!steps.length){detail.append(make("p","route-help","No additional honing is needed for this target."));return detail}
+ detail.append(make("p","route-help","Illustrative order only: you may hone these pieces in any sequence. Each step shows its calculated contribution to the converted ilvl."));
+ const list=make("ol","route-list");
+ for(const [idx,step] of steps.entries()){
+  const row=make("li","route-step");
+  const marker=make("span","route-number",idx+1);marker.setAttribute("aria-hidden","true");
+  const artwork=make("span","route-icon");artwork.append(icon(step.slot));
+  const content=make("div","route-copy");
+  content.append(make("strong","",labels[step.slot]+" · +"+step.from+" → +"+step.to));
+  content.append(make("span","","+ "+ctx.fmt(step.gain)+" converted ilvl contribution"));
+  row.append(marker,artwork,content);
+  list.append(row);
+ }
+ detail.append(list);return detail;
+}
+
 function decorateCharacter(card,c,ctx){
  if(!card||!Array.isArray(c?.levels)||c.levels.length!==6)return;
  const target=ctx.selectedTarget(c),current=ctx.avg(c.levels);
  const best=target==null?null:ctx.plan(c.levels,target);
+ applyTheme(card,c,ctx.iconForClass);
+ card.dataset.view=viewMode;
+ const head=card.querySelector(".char-head");
+ if(head)head.append(viewToolbar());
  const title=card.querySelector(".character-title");
  if(title){const tag=status(c);tag.classList.add("character-state");title.append(tag)}
  const targetArea=card.querySelector(".target-area"),recommendation=card.querySelector(".recommendation");
@@ -91,6 +191,7 @@ function decorateCharacter(card,c,ctx){
    grid.append(item);
  });
  section.append(grid);recommendation.after(section);
+ section.after(beforeAfter(c,best),honingRoute(c,best,ctx));
 }
-window.GearDashboard={decorateCharacter,slotIcon:icon,status,state,makeClassIcon};
+window.GearDashboard={decorateCharacter,slotIcon:icon,status,state,makeClassIcon,applyTheme,setViewMode,getViewMode:()=>viewMode};
 })();
