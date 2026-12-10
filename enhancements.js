@@ -1,7 +1,6 @@
 (function enhanceApp(){
 'use strict';
 window.GearPlannerExtensions=function(ctx){
-  const probability=window.HoningProbability?.(ctx)||null;
   const $=q=>document.querySelector(q);
   const el=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n};
   const add=(parent,...nodes)=>{nodes.forEach(x=>parent.append(x));return parent};
@@ -269,7 +268,6 @@ window.GearPlannerExtensions=function(ctx){
     const roster=$('#roster'),section=roster?.closest('#roster-section')||roster?.parentElement;
     if(!roster||!section)return;
     section.insertBefore(strip,section.querySelector('.workspace')||roster);
-    if(probability)section.parentElement.insertBefore(probability.settingsPanel(()=>render()),section.nextSibling);
     add(strip,el('summary','','View full roster overview'),el('p','hint','Check all characters, milestones and loadout freshness in one table.'));
   }
   let initialized=false;
@@ -286,7 +284,7 @@ window.GearPlannerExtensions=function(ctx){
     table.append(thead);
     for(const c of roster){
       const row=el('tr');
-      const days=Number(c.loadoutUpdated)>0?(Date.now()-c.loadoutUpdated)/86400000:null;
+      const rawTs=Number(c.loadoutUpdated),days=rawTs>0?(Date.now()-(rawTs>1e11?rawTs:rawTs*1000))/86400000:null;
       const status=c.manualEdits?'Manual changes':days===null?'Not dated':days>7?'Old ('+Math.floor(days)+'d)':'Fresh ('+Math.max(0,Math.floor(days))+'d)';
       for(const t of [c.name,Number.isFinite(c.currentIlvl)?ctx.fmt(c.currentIlvl):'—',ctx.fmt(ctx.avg(c.levels)),ctx.selectedTarget(c)??'Max',status])row.append(el('td','',String(t)));
       table.append(row);
@@ -299,7 +297,7 @@ window.GearPlannerExtensions=function(ctx){
       const c=ctx.getRoster()[i];if(!c||!validLevels(c.levels))return;
       const addendum=el('div','extensions');
       const info=el('p','extra-notice');
-      const ts=Number(c.loadoutUpdated),old=ts>0&&(Date.now()-ts)>7*86400000;
+      const sourceTs=Number(c.loadoutUpdated),ts=sourceTs>0?(sourceTs>1e11?sourceTs:sourceTs*1000):0,old=ts>0&&(Date.now()-ts)>7*86400000;
       let status='';
       if(c.manualEdits)status='Gear was edited manually: current in-game ilvl is unknown until you reimport.';
       else if(ts>0)status='Recorded loadout: '+new Date(ts).toLocaleString()+(old?' · May be outdated (>7 days).':'');
@@ -309,7 +307,6 @@ window.GearPlannerExtensions=function(ctx){
       if(adv.some(n=>Number.isFinite(n)&&n<40))status+=' · Some Advanced Honing values are below 40; verify conversion assumptions.';
       info.textContent=status;
       add(addendum,info,explainCard(c));
-      if(probability)addendum.append(probability.characterCard(c));
       addendum.append(compareCard(c));
       const tools=el('div','share-row');
       const copy=el('button','secondary-btn','Copy result');copy.onclick=()=>copyText(c,copy);
