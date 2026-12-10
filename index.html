@@ -86,27 +86,34 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-2"></head><body><main>
 <header class="site-header">
-  <h1>Lost Ark · Gear Conversion Planner</h1>
-  <div class="row"><span>Created by <strong>SephiSoldier</strong></span><a class="discord" href="https://discord.com/invite/euc-lostark" target="_blank" rel="noopener noreferrer">💬 Join our Discord</a></div>
+  <div class="brand-line"><div class="brand-sigil" aria-hidden="true">✦</div><div><span class="brand-eyebrow">Part 2 gear planning tools</span><h1>Lost Ark · Gear Conversion Planner</h1></div></div>
+  <div class="row"><span class="site-credit">Created by <strong>SephiSoldier</strong></span><a class="discord" href="https://discord.com/invite/euc-lostark" target="_blank" rel="noopener noreferrer">💬 Join our Discord</a></div>
   <p class="site-subtitle">Import your characters, see their estimated gear conversion, and find the next upgrade without scrolling through every alt.</p>
   <div class="workflow" aria-label="How it works"><span>1 · Import roster</span><span>2 · Choose character</span><span>3 · Plan your honing</span></div>
 </header>
 <section id="import-section">
-  <span class="step-kicker">Step 1</span><h2>Import from Lost Ark Bible</h2>
+  <div class="section-heading"><span class="section-number">01</span><h2>Import from Lost Ark Bible</h2></div>
   <p class="section-intro">Sync your saved characters and equipment with one click. You can also add characters manually below.</p>
   <div class="row"><button id="connect">Connect with Lost Ark Bible</button><button id="refresh" hidden>Refresh gear</button><button id="disconnect" hidden>Disconnect</button></div>
   <p id="message" class="status" role="status">Not connected.</p><div id="preview"></div>
   <details class="roster-management"><summary>Privacy &amp; connection details</summary><p>Lost Ark Bible OAuth uses the <code>rosters</code> and <code>loadouts</code> scopes. Hidden characters and unavailable recorded equipment cannot be imported. No passwords are requested; access tokens are only stored in this browser session. Revoke authorization in your Lost Ark Bible account if needed.</p></details>
 </section>
 <section id="roster-section">
-  <span class="step-kicker">Steps 2 and 3</span><h2>Choose a character &amp; plan upgrades</h2>
+  <div class="section-heading"><span class="section-number">02</span><h2>Choose a character &amp; plan upgrades</h2></div>
   <p class="hint">Select a character to see the current and converted ilvl, pick a target and view the recommended upgrades. Advanced tools are optional.</p>
   <div class="row roster-actions"><button id="add">+ Add character manually</button></div>
   <div class="workspace">
-    <aside class="roster-sidebar" aria-label="Choose a character"><h3>Your characters</h3>
-      <input id="roster-search" type="search" placeholder="Search roster..." aria-label="Search characters"/>
+    <aside class="roster-sidebar" aria-label="Choose a character">
+      <div class="roster-sidebar-head"><h3>Your characters</h3><span class="roster-count" id="roster-count">0</span></div>
+      <input id="roster-search" type="search" placeholder="Search by name..." aria-label="Search characters"/>
+      <div class="roster-filters" id="roster-filters" role="group" aria-label="Filter roster">
+        <button type="button" class="roster-filter" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="roster-filter" data-filter="1775" aria-pressed="false">1775+</button>
+        <button type="button" class="roster-filter" data-filter="1800" aria-pressed="false">1800+</button>
+        <button type="button" class="roster-filter" data-filter="needs" aria-pressed="false">Needs honing</button>
+      </div>
       <div id="roster-switcher" role="group" aria-label="Character list"></div>
     </aside>
     <div id="roster" aria-live="polite"></div>
@@ -216,29 +223,50 @@ function render(){
 
 let activeCharacterName='';
 try{activeCharacterName=sessionStorage.getItem('gearPlannerActiveCharacter')||''}catch{}
+let activeRosterFilter='all';
 function updateRosterNavigator(){
-  const nav=$('#roster-switcher'),search=$('#roster-search');
+  const nav=$('#roster-switcher'),search=$('#roster-search'),count=$('#roster-count');
   if(!nav)return;
   nav.replaceChildren();
-  const valid=roster.some(c=>c.name===activeCharacterName);
-  if(!valid)activeCharacterName=roster[0]?.name||'';
+  if(count)count.textContent=roster.length+' total';
+  if(!roster.some(c=>c.name===activeCharacterName))activeCharacterName=roster[0]?.name||'';
   const query=(search?.value||'').trim().toLowerCase();
-  const matching=roster.filter(c=>c.name.toLowerCase().includes(query));
-  if(query&&matching.length&&!matching.some(c=>c.name===activeCharacterName))activeCharacterName=matching[0].name;
+  const matchesFilter=c=>activeRosterFilter==='all'||(activeRosterFilter==='needs'
+    ? selectedTarget(c)!==null
+    : avg(c.levels)>=Number(activeRosterFilter));
+  const matching=roster.filter(c=>c.name.toLowerCase().includes(query)&&matchesFilter(c));
+  if(matching.length&&!matching.some(c=>c.name===activeCharacterName))activeCharacterName=matching[0].name;
   if(!roster.length){const p=document.createElement('p');p.className='hint';p.textContent='Connect Lost Ark Bible or add your first character.';nav.append(p)}
-  else if(!matching.length){const p=document.createElement('p');p.className='hint';p.textContent='No matching characters.';nav.append(p)}
+  else if(!matching.length){const p=document.createElement('p');p.className='hint';p.textContent='No matching characters. Try another filter.';nav.append(p)}
   for(const c of matching){
     const button=document.createElement('button');button.type='button';button.className='roster-navitem'+(c.name===activeCharacterName?' active':'');
     button.setAttribute('aria-pressed',String(c.name===activeCharacterName));
+    const avatar=document.createElement('span');avatar.className='nav-avatar';avatar.textContent=c.name.trim().slice(0,2).toUpperCase()||'LA';
+    const copy=document.createElement('span');copy.className='nav-copy';
     const title=document.createElement('strong');title.textContent=c.name;
-    const sub=document.createElement('span');sub.textContent='Converted '+fmt(avg(c.levels))+' · Target '+(selectedTarget(c)??'Max');
-    button.append(title,sub);
+    const conversion=document.createElement('span');conversion.className='nav-stats';
+    const old=document.createElement('span');old.textContent=Number.isFinite(c.currentIlvl)&&c.currentIlvl>0?Math.round(c.currentIlvl).toString():'—';
+    const arrow=document.createElement('span');arrow.textContent='  →  ';
+    const converted=document.createElement('span');converted.className='nav-converted';converted.textContent=fmt(avg(c.levels));
+    conversion.append(old,arrow,converted);
+    const target=document.createElement('span');target.className='nav-target';
+    target.textContent='Target '+(selectedTarget(c)??'Max reached');
+    copy.append(title,conversion,target);
+    const chevron=document.createElement('span');chevron.className='nav-chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='›';
+    button.append(avatar,copy,chevron);
     button.onclick=()=>{activeCharacterName=c.name;updateRosterNavigator()};
     nav.append(button);
   }
-  document.querySelectorAll('#roster > .character-card').forEach((card,i)=>{card.hidden=roster[i]?.name!==activeCharacterName});
+  for(const b of document.querySelectorAll('#roster-filters [data-filter]'))
+    b.setAttribute('aria-pressed',String(b.dataset.filter===activeRosterFilter));
+  document.querySelectorAll('#roster > .character-card').forEach((card,i)=>{
+    card.hidden=roster[i]?.name!==activeCharacterName || !!(roster.length&&matching.length===0);
+  });
   try{sessionStorage.setItem('gearPlannerActiveCharacter',activeCharacterName)}catch{}
 }
+document.querySelectorAll('#roster-filters [data-filter]').forEach(button=>{
+  button.onclick=()=>{activeRosterFilter=button.dataset.filter;updateRosterNavigator()};
+});
 $('#roster-search').addEventListener('input',updateRosterNavigator);
 $('#add').onclick=()=>{let n=1;while(roster.some(c=>c.name==='New character '+n))n++;activeCharacterName='New character '+n;roster.push({name:activeCharacterName,targetMode:'auto',levels:[21,21,21,21,21,21],editorOpen:true});render()};$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';render()}};
 enhancements=window.GearPlannerExtensions?.({getRoster:()=>roster,names,level,avg,plan,selectedTarget,fmt})||null;
@@ -304,7 +332,19 @@ async function importRoster(){
         else miss.push(c.name+': '+parsed.reason);
       }catch(e){miss.push(c.name+': '+e.message)}
     }
-    const p=document.createElement('p');p.textContent=ready.length+' characters with complete supported gear, '+miss.length+' skipped.';out.append(p);
+    const summary=document.createElement('div');summary.className='import-summary';
+    for(const entry of [
+      [ready.length,'Ready to import','accent'],
+      [miss.length,'Unavailable',''],
+      [ready.filter(c=>avg(c.levels)>=1775).length,'Converted 1775+',''],
+      [ready.filter(c=>avg(c.levels)>=1800).length,'Converted 1800+','']
+    ]){
+      const metric=document.createElement('div');metric.className='import-stat'+(entry[2]?' '+entry[2]:'');
+      const count=document.createElement('strong');count.textContent=String(entry[0]);
+      const name=document.createElement('small');name.textContent=entry[1];
+      metric.append(count,name);summary.append(metric)
+    }
+    out.append(summary);
     if(ready.length){
       const table=document.createElement('table');table.className='roster-preview';
       const header=document.createElement('tr');
@@ -323,8 +363,9 @@ async function importRoster(){
         table.append(tr);
       }
       const wrap=document.createElement('div');wrap.className='scroll';wrap.append(table);out.append(wrap);
+      const actions=document.createElement('div');actions.className='import-actions';
       const toggle=document.createElement('button');toggle.type='button';toggle.className='link-button';toggle.textContent='Show gear pieces';
-      toggle.onclick=()=>{const expanded=wrap.classList.toggle('show-gear');toggle.textContent=expanded?'Hide gear pieces':'Show gear pieces'};out.append(toggle);
+      toggle.onclick=()=>{const expanded=wrap.classList.toggle('show-gear');toggle.textContent=expanded?'Hide gear pieces':'Show gear pieces'};actions.append(toggle);
       const b=document.createElement('button');b.textContent='Import '+ready.length+' characters';b.className='import-commit';
       b.onclick=()=>{
         if(!confirm('Import gear from Lost Ark Bible? Existing character gear will be updated.'))return;
@@ -335,7 +376,7 @@ async function importRoster(){
         }
         render();say('Imported '+ready.length+' characters. Current and converted ilvl and targets are shown below.');
       };
-      out.append(b);
+      actions.append(b);out.append(actions);
     }
     if(miss.length){const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Skipped characters';d.append(summary);const list=document.createElement('ul');for(const error of miss){const li=document.createElement('li');li.textContent=error;list.append(li)}d.append(list);out.append(d)}
     say('Review the imported roster, estimated converted ilvl and next targets before applying.');
