@@ -159,7 +159,7 @@ window.GearPlannerExtensions=function(ctx){
     try{await navigator.clipboard.writeText(contents);button.textContent='Copied!';setTimeout(()=>button.textContent='Copy result',1800)}
     catch{window.prompt('Copy this character summary:',contents)}
   }
-  function saveImage(c){
+  async function saveImage(c){
     if(!validLevels(c.levels))return;
     const W=1280,H=746,canvas=document.createElement('canvas');
     canvas.width=W;canvas.height=H;
@@ -187,7 +187,7 @@ window.GearPlannerExtensions=function(ctx){
     glow.addColorStop(0,'rgba(101,130,243,.28)');glow.addColorStop(1,'rgba(101,130,243,0)');
     g.fillStyle=glow;g.fillRect(0,0,W,H);
     rect(24,24,W-48,H-48,28,'rgba(11,21,36,.40)','#435d88');
-    rect(58,52,60,60,17,'#4e69c6','#839cf0');write('LA',70,93,26,'#ffffff','850');
+    rect(58,52,60,60,17,'#4e69c6','#839cf0');
     write('LOST ARK',139,75,17,'#aec7ff','850');
     write('GEAR CONVERSION PLANNER',139,104,17,'#edf4ff','700');
     write('CREATED BY SEPHISOLDIER',943,80,14,'#adc0db','700',276);
@@ -206,6 +206,10 @@ window.GearPlannerExtensions=function(ctx){
       write(label,x+21,cardY+36,13,'#b4c7e1','800');
       write(value,x+21,cardY+93,40,color,'850',cardW-42);
     }
+    const currentConverted=ctx.avg(c.levels),start=target==null?1750:target-currentConverted>5?1750:Math.floor(currentConverted/5)*5;
+    const percent=target==null?1:Math.max(0,Math.min(1,(currentConverted-start)/Math.max(1,target-start)));
+    rect(63,374,1153,8,4,'#17263d');
+    if(percent>0)rect(63,374,1153*percent,8,Math.min(4,1153*percent/2),'#80d9bf');
     const planY=394;
     rect(63,planY,1153,126,17,'#1b2f48','#48688f');
     rect(63,planY,5,126,2,'#8baaff');
@@ -225,13 +229,36 @@ window.GearPlannerExtensions=function(ctx){
     write('CURRENT EQUIPMENT',63,561,14,'#9fbdf0','850');
     const labels=ctx.names,chipY=579,chipW=(1153-5*12)/6;
     for(let i=0;i<6;i++){
-      const x=63+i*(chipW+12);rect(x,chipY,chipW,75,12,'#14263c','#355072');
-      write(labels[i].toUpperCase(),x+13,chipY+27,11,'#a5bad7','750',chipW-23);
-      write('+'+c.levels[i],x+13,chipY+58,25,'#eff5ff','850');
+      const x=63+i*(chipW+12),selected=Boolean(p&&p.levels[i]>c.levels[i]);
+      rect(x,chipY,chipW,75,12,selected?'#302e37':'#14263c',selected?'#d8ae6f':'#355072');
+      write(labels[i].toUpperCase(),x+13,chipY+27,11,selected?'#f6d69d':'#a5bad7','750',chipW-55);
+      write('+'+c.levels[i],x+13,chipY+58,25,selected?'#ffe0a2':'#eff5ff','850');
+      if(selected)write('→ +'+p.levels[i],x+65,chipY+57,15,'#edc78d','750',chipW-120);
     }
     g.strokeStyle='#38516d';g.lineWidth=1;g.beginPath();g.moveTo(63,683);g.lineTo(1215,683);g.stroke();
     write('lost-ark-gear-conversion-planner.onrender.com',63,711,15,'#bfd0ec','600',660);
     g.textAlign='right';write('UNOFFICIAL CONVERSION ESTIMATE',1215,711,13,'#8ba2c3','700');g.textAlign='left';
+    const loadAsset=src=>new Promise(resolve=>{
+      const img=new Image();let settled=false;
+      const finish=value=>{if(settled)return;settled=true;img.onload=null;img.onerror=null;resolve(value)};
+      const timeout=setTimeout(()=>finish(null),2500);
+      img.onload=()=>{clearTimeout(timeout);finish(img)};
+      img.onerror=()=>{clearTimeout(timeout);finish(null)};
+      img.src=src;
+    });
+    const classname=ctx.iconForClass?.(c.classId);
+    const images=await Promise.all([
+      classname?loadAsset('class-icons/'+classname+'.svg'):Promise.resolve(null),
+      ...['weapon','helmet','shoulders','chest','pants','gloves'].map(id=>loadAsset('gear-icons/'+id+'.svg'))
+    ]);
+    if(images[0]){
+      g.save();g.filter='brightness(0) invert(1)';
+      g.drawImage(images[0],66,58,44,44);g.restore();
+    }else write('LA',70,93,26,'#ffffff','850');
+    for(let i=0;i<6;i++)if(images[i+1]){
+      const x=63+i*(chipW+12);
+      g.drawImage(images[i+1],x+chipW-48,chipY+17,38,38);
+    }
     const a=document.createElement('a');
     a.download='lost-ark-'+String(c.name||'character').replace(/[^a-z0-9_-]/gi,'_')+'-conversion.png';
     a.href=canvas.toDataURL('image/png');a.click();
