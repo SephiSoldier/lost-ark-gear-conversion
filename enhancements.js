@@ -1,6 +1,7 @@
 (function enhanceApp(){
 'use strict';
 window.GearPlannerExtensions=function(ctx){
+  const probability=window.HoningProbability?.(ctx)||null;
   const $=q=>document.querySelector(q);
   const el=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n};
   const add=(parent,...nodes)=>{nodes.forEach(x=>parent.append(x));return parent};
@@ -49,7 +50,7 @@ window.GearPlannerExtensions=function(ctx){
   }
   const scenarios=new Map();
   const scenarioOptions=[
-    ['weapon','Weapon +1'],['allarmor','All armor +1'],['plan','Fewest successful levels'],['cheap','Lowest configured cost'],
+    ['weapon','Weapon +1'],['allarmor','All armor +1'],['plan','Fewest successful levels'],
     ['1','Helmet +1'],['2','Shoulders +1'],['3','Chestpiece +1'],['4','Pants +1'],['5','Gloves +1']
   ];
   const optionAfter=(c,k,target)=>{
@@ -102,7 +103,7 @@ window.GearPlannerExtensions=function(ctx){
     d.append(wrapper);return d;
   }
   function compareCard(c){
-    const d=el('details','extra-details'),s=el('summary','','Compare honing scenarios');d.append(s);
+    const d=el('details','extra-details'),s=el('summary','','Compare upgrade paths');d.append(s);
     const body=el('div','extra-content');
     const state=scenarios.get(c.name)||['weapon','allarmor'];
     const opts=el('div','scenario-options');
@@ -120,14 +121,14 @@ window.GearPlannerExtensions=function(ctx){
     function refreshComparison(){
       result.replaceChildren();
       const table=el('table','compare-table'),header=el('tr');
-      for(const h of ['Scenario','Converted ilvl','Gain','Success levels','Cost model'])header.append(el('th','',h));table.append(header);
+      for(const h of ['Scenario','Converted ilvl','Gain','Success levels','Pieces upgraded'])header.append(el('th','',h));table.append(header);
       for(const select of sels){
         const row=el('tr');row.append(el('td','',select.selectedOptions[0].textContent));
         const after=optionAfter(c,select.value,ctx.selectedTarget(c));
         if(!after){const td=el('td','','Not available');td.colSpan=4;row.append(td)}
         else{
           const cost=costTotals(c.levels,after);
-          const figures=[ctx.fmt(ctx.avg(after)),(ctx.avg(after)-ctx.avg(c.levels)>=0?'+':'')+ctx.fmt(ctx.avg(after)-ctx.avg(c.levels)),String(cost.all),configured()?money(cost.equivalent):'Not configured'];
+          const figures=[ctx.fmt(ctx.avg(after)),(ctx.avg(after)-ctx.avg(c.levels)>=0?'+':'')+ctx.fmt(ctx.avg(after)-ctx.avg(c.levels)),String(cost.all),String(after.filter((n,i)=>n>c.levels[i]).length)];
           figures.forEach(x=>row.append(el('td','',x)));
         }
         table.append(row);
@@ -171,27 +172,13 @@ window.GearPlannerExtensions=function(ctx){
     a.href=canvas.toDataURL('image/png');a.click();
   }
   const strip=el('details','roster-overview-details');strip.id='planner-overview';
-  const costs=el('details','advanced-costs');costs.id='planner-costs';
+
   function createUI(){
     const roster=$('#roster'),section=roster?.closest('#roster-section')||roster?.parentElement;
     if(!roster||!section)return;
     section.insertBefore(strip,section.querySelector('.workspace')||roster);
-    section.parentElement.insertBefore(costs,section.nextSibling);
+    if(probability)section.parentElement.insertBefore(probability.settingsPanel(()=>render()),section.nextSibling);
     add(strip,el('summary','','View full roster overview'),el('p','hint','Check all characters, milestones and loadout freshness in one table.'));
-    add(costs,el('summary','','Advanced: Honing cost model (optional)'));
-    const details=el('div','advanced-cost-body'),head=el('h3','','Configure your gold and materials assumptions');
-    add(details,head,el('p','', 'Enter your personal expected totals per SUCCESSFUL honing level, including failed attempts if relevant. All values start at zero: the tool does not guess live prices, drop rates or market costs.'));
-    const grid=el('div','cost-field-grid');
-    for(const [key,labelText]of fields){
-      const label=el('label','cost-field',labelText),inp=el('input');inp.type='number';inp.min='0';inp.step='any';inp.max='1000000000';inp.value=String(value(key));inp.setAttribute('aria-label',labelText);
-      inp.onchange=()=>{settings[key]=num(inp.value);localStorage.setItem('gearPlannerCostsV1',JSON.stringify(settings));inp.value=String(value(key));render()};
-      label.append(inp);grid.append(label);
-    }
-    details.append(grid);
-    const reset=el('button','','Reset assumptions');
-    reset.onclick=()=>{settings={};localStorage.removeItem('gearPlannerCostsV1');grid.querySelectorAll('input').forEach(x=>x.value='0');render()};
-    add(details,reset,el('small','','Cost optimizer finds the cheapest solution under your assumptions; amounts are not verified real-game prices. Missing prices can make estimates incomplete.'));
-    costs.append(details);
   }
   let initialized=false;
   function refreshOverview(){
@@ -229,7 +216,9 @@ window.GearPlannerExtensions=function(ctx){
       const adv=Array.isArray(c.advancedLevels)?c.advancedLevels:[];
       if(adv.some(n=>Number.isFinite(n)&&n<40))status+=' · Some Advanced Honing values are below 40; verify conversion assumptions.';
       info.textContent=status;
-      add(addendum,info,explainCard(c),costCard(c),compareCard(c));
+      add(addendum,info,explainCard(c));
+      if(probability)addendum.append(probability.characterCard(c));
+      addendum.append(compareCard(c));
       const tools=el('div','share-row');
       const copy=el('button','secondary-btn','Copy result');copy.onclick=()=>copyText(c,copy);
       const img=el('button','secondary-btn','Save PNG');img.onclick=()=>saveImage(c);
