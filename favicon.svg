@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Lost Ark Gear Conversion Planner">
+<defs><linearGradient id="g" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#6c8afa"/><stop offset="1" stop-color="#3b539c"/></linearGradient></defs>
+<rect width="128" height="128" rx="29" fill="#121e33"/>
+<rect x="7" y="7" width="114" height="114" rx="25" fill="url(#g)" stroke="#a3bdff" stroke-width="2"/>
+<path d="M64 21 78 49 108 64 78 79 64 108 50 79 20 64 50 49Z" fill="#f3f8ff"/>
+<circle cx="64" cy="64" r="13" fill="#254272"/>
+<circle cx="64" cy="64" r="5" fill="#88e8c0"/>
+</svg>
