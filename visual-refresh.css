@@ -151,3 +151,57 @@ th,td{border-bottom:1px solid rgba(149,173,212,.18)}
 @media(max-width:900px){main{padding:20px 14px 65px}#roster-section .workspace{grid-template-columns:1fr}#roster-section .roster-sidebar{position:relative;top:auto}#roster-switcher{max-height:none;display:flex;flex-direction:row;gap:7px;overflow-x:auto;overflow-y:hidden;padding-bottom:7px}.roster-navitem{flex:0 0 205px}.roster-navitem .nav-chevron{display:none}}
 @media(max-width:600px){main{padding:10px 9px 50px}.site-header{padding:22px 18px;border-radius:18px}.site-header h1{font-size:26px}.brand-sigil{width:43px;height:43px;flex-basis:43px;border-radius:12px;font-size:20px}.workflow span{font-size:10px;padding:7px 10px}section{padding:16px;border-radius:15px}#roster-section{padding:15px}.site-subtitle{font-size:13px}#roster .metrics{grid-template-columns:1fr}#roster .metric{padding:13px}#roster .target-area label{display:block}#roster .target-area select{max-width:none;width:100%;margin-top:10px}#preview .roster-preview{min-width:590px}.import-stat{flex:1;min-width:115px;padding:10px}.roster-navitem{flex-basis:176px}#roster-section .roster-sidebar{padding:11px}#roster .recommendation{padding:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Private character portrait gallery */
+.roster-navitem .nav-avatar{position:relative;overflow:hidden;border:1px solid #5472ac;background:linear-gradient(145deg,#334b77,#203458)}
+.roster-navitem .nav-avatar img.portrait-thumb{
+ width:100%;height:100%;object-fit:cover;object-position:center 25%;
+ display:block;border-radius:inherit;background:#101b2c;
+}
+.roster-navitem.active .nav-avatar{border-color:#a1b7ff;box-shadow:0 0 0 2px #3a5baf55}
+#roster .char-head{align-items:center;gap:14px;min-height:110px}
+#roster .character-title{min-width:0;flex:1}
+#roster .character-title h3{overflow-wrap:anywhere}
+#roster .portrait-card{display:flex;align-items:center;flex-direction:column;gap:6px;flex-shrink:0;max-width:145px;margin-left:auto}
+#roster .portrait-display{
+ height:124px;width:109px;overflow:hidden;
+ border:1px solid #48668f;border-radius:14px;
+ background:radial-gradient(ellipse at 50% 30%,#2b446c 0,#15253d 72%);
+ display:flex;align-items:center;justify-content:center;position:relative;
+}
+#roster .portrait-display.has-portrait{
+ border-color:#6e8ed0;
+ background:linear-gradient(150deg,#294266,#111f34);
+}
+#roster .portrait-display img.portrait-main{
+ width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block;
+}
+#roster .portrait-placeholder{font-size:35px;color:#7a9ae1;text-shadow:0 4px 20px #7f9bee77}
+#roster .portrait-controls{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%}
+#roster .portrait-upload,#roster .portrait-remove{
+ padding:5px 8px;min-height:27px;border-radius:7px;box-shadow:none;
+ font-size:11px;width:100%;background:#293e5e;border-color:#49658d;
+}
+#roster .portrait-remove{background:#352939;border-color:#6e465d;color:#e3bacb}
+#roster .portrait-remove[hidden]{display:none}
+#roster .portrait-status{font-size:10px;color:#b5cbe4;line-height:1.35;text-align:center;max-width:130px}
+#preview .preview-character{font-weight:760;white-space:nowrap;display:table-cell}
+#preview .preview-avatar{
+ display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;
+ margin-right:9px;width:31px;height:31px;border-radius:9px;overflow:hidden;
+ background:#293d65;border:1px solid #49648d;color:#aec4ee;font-size:10px;font-weight:850;
+}
+#preview .preview-avatar img.portrait-thumb{
+ display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%;
+}
+@media(min-width:1050px){
+ #roster .portrait-card{max-width:160px}
+ #roster .portrait-display{width:125px;height:151px}
+}
+@media(max-width:600px){
+ #roster .portrait-display{height:94px;width:77px;border-radius:11px}
+ #roster .portrait-card{max-width:90px}
+ #roster .portrait-upload,#roster .portrait-remove{font-size:10px;padding:4px 5px}
+ #roster .portrait-placeholder{font-size:27px}
+}
