@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-1"></head><body><main>
 <div id="floating-character-bar" class="floating-character-bar" hidden aria-label="Currently selected character">
   <span id="floating-class-icon" class="floating-class-icon" aria-hidden="true">LA</span>
   <div class="floating-character-copy">
@@ -138,7 +138,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
     </aside>
     <div id="roster" aria-live="polite"></div>
   </div>
-  <details class="roster-management"><summary>Roster management</summary><p>Removing or clearing characters only changes this browser's saved roster.</p><button id="reset">Clear roster</button></details>
+  <details class="roster-management" id="roster-management"><summary>Roster management &amp; backups</summary>
+  <p>Your characters, target preferences and custom cost settings are saved in this browser. Download a JSON backup before changing devices or clearing browser data. Backups never contain login credentials.</p>
+  <div class="backup-actions">
+    <button id="backup-export" type="button">Export roster (.json)</button>
+    <button id="backup-import" type="button" class="secondary-btn">Restore backup (.json)</button>
+    <input id="backup-import-file" type="file" accept="application/json,.json" hidden aria-label="Select roster backup JSON">
+    <button id="reset" type="button" class="danger">Clear roster</button>
+  </div>
+  <p id="backup-message" class="backup-feedback" role="status" aria-live="polite"></p>
+</details>
 </section>
 <nav id="mobile-planner-nav" class="mobile-planner-nav" aria-label="Mobile planner navigation">
   <button type="button" data-jump="import" aria-label="Go to import roster"><span aria-hidden="true">⇩</span>Import</button>
@@ -149,7 +158,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
 <p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="enhancements.js?v=20261210-3"></script><script src="dashboard-extras.js?v=20261210-3"></script><script>
+</main><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261210-4"></script><script src="dashboard-extras.js?v=20261210-3"></script><script>
 (()=>{'use strict';
 const CLIENT='wy32v2bcawbnlnx737psangvcu',CALLBACK='https://lost-ark-gear-conversion-planner.onrender.com/',API='https://lostark.bible',AUTH='bible-pkce-v1',TOK='bible-token-v1',SAVE='gearPlanner';
 const names=['Weapon','Helmet','Shoulders','Chestpiece','Pants','Gloves'],cv=[1750,1755,1760,1765,1770,1785,1790,1795,1800,1810,1815],rar=['Legendary +0','Legendary +1','Legendary +2','Legendary +3','Legendary +4','Relic +2','Relic +3','Relic +4','Ancient +0','Ancient +2','Ancient +3'];
@@ -449,7 +458,7 @@ document.querySelectorAll('#mobile-planner-nav [data-jump]').forEach(button=>{
  };
 });
 $('#add').onclick=()=>{let n=1;while(roster.some(c=>c.name==='New character '+n))n++;activeCharacterName='New character '+n;roster.push({name:activeCharacterName,targetMode:'auto',levels:[21,21,21,21,21,21],editorOpen:true});render()};$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';render()}};
-enhancements=window.GearPlannerExtensions?.({getRoster:()=>roster,names,level,avg,plan,selectedTarget,fmt,iconForClass})||null;
+enhancements=window.GearPlannerExtensions?.({getRoster:()=>roster,names,level,avg,plan,selectedTarget,fmt,iconForClass,selectCharacter:name=>{activeCharacterName=name;activeRosterFilter='all';$('#roster-search').value='';updateRosterNavigator()}})||null;
 $('#table').innerHTML='<tr><th>Honing</th><th>Current ilvl</th><th>Converted</th><th>New gear</th></tr>'+cv.map((n,i)=>'<tr><td>+'+(i+15)+'</td><td>'+(1750+i*5)+'</td><td>'+n+'</td><td>'+rar[i]+'</td></tr>').join('');render();
 const say=(t,error=false)=>{$('#message').textContent=t;$('#message').className='status'+(error?' warn':'')};const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');const token=()=>{try{const t=JSON.parse(sessionStorage.getItem(TOK)||'null');if(t&&t.expires>Date.now())return t.access_token}catch{}return null};const buttons=()=>{$('#connect').hidden=!!token();$('#refresh').hidden=!token();$('#disconnect').hidden=!token()};buttons();
 $('#connect').onclick=async()=>{if(location.origin!==new URL(CALLBACK).origin){say('OAuth requires the registered HTTPS URL. This local preview can show the UI but cannot complete authentication. Upload this version as index.html to the registered site first.',true);return}try{const random=n=>b64(crypto.getRandomValues(new Uint8Array(n))),verifier=random(48),state=random(24),challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));sessionStorage.setItem(AUTH,JSON.stringify({verifier,state,ts:Date.now()}));const u=new URL(API+'/oauth/authorize');for(let [k,v] of Object.entries({client_id:CLIENT,redirect_uri:CALLBACK,response_type:'code',scope:'rosters loadouts',state,code_challenge:challenge,code_challenge_method:'S256'}))u.searchParams.set(k,v);location.assign(u.toString())}catch(e){say('Could not start OAuth: '+e.message,true)}};
