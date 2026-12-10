@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-5"></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-6"></head><body><main>
 <header class="site-header">
   <div class="brand-line"><div class="brand-sigil" aria-hidden="true">✦</div><div><span class="brand-eyebrow">Part 2 gear planning tools</span><h1>Lost Ark · Gear Conversion Planner</h1></div></div>
   <div class="row"><span class="site-credit">Created by <strong>SephiSoldier</strong></span><a class="discord" href="https://discord.com/invite/euc-lostark" target="_blank" rel="noopener noreferrer">💬 Join our Discord</a></div>
@@ -102,7 +102,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 </section>
 <section id="roster-section">
   <div class="section-heading"><span class="section-number">02</span><h2>Choose a character &amp; plan upgrades</h2></div>
-  <p class="hint">Select a character to see the current and converted ilvl, pick a target and view the recommended upgrades. Save your portrait from Lost Ark Bible and use <strong>Add portrait</strong> in the character card; images stay in this browser.</p>
+  <p class="hint">Select a character to see the current and converted ilvl, pick a target and view the recommended upgrades. Advanced tools are optional.</p>
   <div class="row roster-actions"><button id="add">+ Add character manually</button></div>
   <div class="workspace">
     <aside class="roster-sidebar" aria-label="Choose a character">
@@ -123,7 +123,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
 <p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="honing-probability.js"></script><script src="enhancements.js?v=20261210-2"></script><script src="portraits.js?v=20261210-1"></script><script>
+</main><script src="honing-probability.js"></script><script src="enhancements.js?v=20261210-2"></script><script>
 (()=>{'use strict';
 const CLIENT='wy32v2bcawbnlnx737psangvcu',CALLBACK='https://lost-ark-gear-conversion-planner.onrender.com/',API='https://lostark.bible',AUTH='bible-pkce-v1',TOK='bible-token-v1',SAVE='gearPlanner';
 const names=['Weapon','Helmet','Shoulders','Chestpiece','Pants','Gloves'],cv=[1750,1755,1760,1765,1770,1785,1790,1795,1800,1810,1815],rar=['Legendary +0','Legendary +1','Legendary +2','Legendary +3','Legendary +4','Relic +2','Relic +3','Relic +4','Ancient +0','Ancient +2','Ancient +3'];
@@ -165,7 +165,7 @@ function render(){
   const root=$('#roster');root.replaceChildren();
   if(!roster.length){const p=document.createElement('p');p.textContent='No characters yet. Connect or add one manually.';root.append(p)}
   roster.forEach((c,i)=>{
-    const s=document.createElement('section');s.className='character-card';s.dataset.character=c.name;
+    const s=document.createElement('section');s.className='character-card';
     const r=document.createElement('div');r.className='char-head';
     const title=document.createElement('div');title.className='character-title';
     const caption=document.createElement('span');caption.className='step-kicker';caption.textContent='Selected character';
@@ -211,7 +211,7 @@ function render(){
     const editActions=document.createElement('div');editActions.className='edit-actions';
     const renameLabel=document.createElement('label');renameLabel.textContent='Character name';
     const rename=document.createElement('input');rename.value=c.name;rename.setAttribute('aria-label','Rename character');
-    rename.onchange=()=>{const newName=rename.value.trim();if(newName){const prior=c.name;c.name=newName;window.GearPortraits?.rename(prior,newName);activeCharacterName=newName;c.editorOpen=true;render()}};
+    rename.onchange=()=>{const newName=rename.value.trim();if(newName){c.name=newName;activeCharacterName=newName;c.editorOpen=true;render()}};
     renameLabel.append(rename);editActions.append(renameLabel,del);editor.append(editActions,g);
     editor.ontoggle=()=>{if(editor.isConnected)c.editorOpen=editor.open};
     s.append(editor);root.append(s)
@@ -239,7 +239,7 @@ function updateRosterNavigator(){
   if(!roster.length){const p=document.createElement('p');p.className='hint';p.textContent='Connect Lost Ark Bible or add your first character.';nav.append(p)}
   else if(!matching.length){const p=document.createElement('p');p.className='hint';p.textContent='No matching characters. Try another filter.';nav.append(p)}
   for(const c of matching){
-    const button=document.createElement('button');button.type='button';button.className='roster-navitem'+(c.name===activeCharacterName?' active':'');button.dataset.character=c.name;
+    const button=document.createElement('button');button.type='button';button.className='roster-navitem'+(c.name===activeCharacterName?' active':'');
     button.setAttribute('aria-pressed',String(c.name===activeCharacterName));
     const avatar=document.createElement('span');avatar.className='nav-avatar';avatar.textContent=c.name.trim().slice(0,2).toUpperCase()||'LA';
     const copy=document.createElement('span');copy.className='nav-copy';
@@ -263,7 +263,6 @@ function updateRosterNavigator(){
     card.hidden=roster[i]?.name!==activeCharacterName || !!(roster.length&&matching.length===0);
   });
   try{sessionStorage.setItem('gearPlannerActiveCharacter',activeCharacterName)}catch{}
-  window.GearPortraits?.decorate();
 }
 document.querySelectorAll('#roster-filters [data-filter]').forEach(button=>{
   button.onclick=()=>{activeRosterFilter=button.dataset.filter;updateRosterNavigator()};
@@ -356,9 +355,7 @@ async function importRoster(){
       for(const c of ready){
         const tr=document.createElement('tr');
         for(const t of [c.name,c.currentIlvl===null?'—':fmt(c.currentIlvl),fmt(avg(c.levels))]){
-          const td=document.createElement('td');td.textContent=t;
-          if(t===c.name){td.className='preview-character';const ava=document.createElement('span');ava.className='preview-avatar';ava.dataset.characterAvatar=c.name;ava.textContent=c.name.trim().slice(0,2).toUpperCase();td.prepend(ava)}
-          tr.append(td);
+          const td=document.createElement('td');td.textContent=t;tr.append(td);
         }
         const targetTd=document.createElement('td');
         targetTd.append(targetDropdown(c,c.targetMode,value=>{c.targetMode=value}));tr.append(targetTd);
@@ -366,7 +363,6 @@ async function importRoster(){
         table.append(tr);
       }
       const wrap=document.createElement('div');wrap.className='scroll';wrap.append(table);out.append(wrap);
-      window.GearPortraits?.decorate();
       const actions=document.createElement('div');actions.className='import-actions';
       const toggle=document.createElement('button');toggle.type='button';toggle.className='link-button';toggle.textContent='Show gear pieces';
       toggle.onclick=()=>{const expanded=wrap.classList.toggle('show-gear');toggle.textContent=expanded?'Hide gear pieces':'Show gear pieces'};actions.append(toggle);
