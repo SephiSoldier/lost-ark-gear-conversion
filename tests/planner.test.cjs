@@ -97,3 +97,73 @@ test("all planned UI modules and mobile choices are hooked up",()=>{
  assert.ok(enhancements.includes("function refreshComparison(")&&enhancements.includes("Copy Discord plan"));
  assert.ok(dashboard.includes("function beforeAfter(")&&dashboard.includes("function honingRoute("));
 });
+
+
+test("legacy Bible sessions can be remembered explicitly and restored in a new tab",()=>{
+ const code=fs.readFileSync(path.join(root,"bible-connection.js"),"utf8");
+ class Storage{
+  constructor(){this.values=new Map()}
+  getItem(key){return this.values.has(key)?this.values.get(key):null}
+  setItem(key,value){this.values.set(key,String(value))}
+  removeItem(key){this.values.delete(key)}
+ }
+ const sessionStorage=new Storage(),localStorage=new Storage(),context={window:{},sessionStorage,localStorage,Date,JSON,Number,Boolean,String,Error};
+ sessionStorage.setItem("bible-token-v1",JSON.stringify({access_token:"existing-roster-session",expires:Date.now()+3600000}));
+ vm.runInNewContext(code,context);
+ const auth=context.window.BibleRosterConnection;
+ assert.equal(auth.token(),"existing-roster-session");
+ assert.equal(auth.remembered(),false,"Never persist tokens before opt-in");
+ assert.equal(localStorage.getItem("bible-remembered-token-v1"),null);
+ auth.remember(true);
+ assert.equal(auth.remembered(),true);
+ assert.ok(localStorage.getItem("bible-remembered-token-v1"));
+ sessionStorage.removeItem("bible-token-v1");
+ assert.equal(auth.token(),"existing-roster-session","A new browser session should recover the remembered token");
+ auth.remember(false);
+ sessionStorage.removeItem("bible-token-v1");
+ assert.equal(auth.token(),null);
+ assert.equal(localStorage.getItem("bible-remembered-token-v1"),null);
+ auth.remember(true);
+ auth.storeToken("fresh-token",3600);
+ assert.equal(auth.token(),"fresh-token");
+ auth.synced();
+ assert.equal(auth.shouldRefresh(),false);
+ auth.invalidate();
+ assert.equal(auth.token(),null);
+ assert.equal(auth.connectedBefore(),true);
+ assert.equal(auth.remembered(),true,"Remember preference survives a revoked token");
+ auth.disconnect();
+ assert.equal(auth.connectedBefore(),false);
+ assert.equal(auth.remembered(),false);
+});
+test("safe automatic Bible sync updates only verified improvements",()=>{
+ const source=html.slice(html.indexOf("function applySafeBibleChanges("),html.indexOf("async function importRoster("));
+ assert.ok(source.startsWith("function applySafeBibleChanges("));
+ const saved=[
+  {...sample("Improved"),loadoutUpdated:Date.now()-86400000},
+  {...sample("Manual"),manualEdits:true},
+  {...sample("Decreased"),currentIlvl:1800}
+ ];
+ let rendered=0,savedChanges=0;
+ const updater=Function("roster","render","save",source+";return applySafeBibleChanges;")(saved,()=>{rendered++},()=>{savedChanges++});
+ const incoming=[
+  {...sample("Improved"),levels:[22,21,21,21,21,21],currentIlvl:1805,loadoutUpdated:Date.now()},
+  {...sample("Manual"),levels:[22,21,21,21,21,21],currentIlvl:1805},
+  {...sample("Decreased"),levels:[20,21,21,21,21,21],currentIlvl:1799},
+  sample("New alt")
+ ];
+ const classifications=new Map([
+  ["CE:improved",{kind:"upgrade"}],["CE:manual",{kind:"review"}],
+  ["CE:decreased",{kind:"review"}],["CE:new alt",{kind:"new"}]
+ ]);
+ incoming.forEach(c=>c.region="CE");
+ const applied=updater(incoming,classifications);
+ assert.deepEqual(applied,["Improved"]);
+ assert.equal(saved[0].levels[0],22);
+ assert.equal(saved[0].targetMode,"1810");
+ assert.equal(saved[1].levels[0],21,"Manual adjustments must never be overwritten silently");
+ assert.equal(saved[2].levels[0],21,"Older or lower levels must never be overwritten");
+ assert.equal(saved.length,3,"New characters require an explicit import");
+ assert.equal(rendered,1);
+ assert.equal(savedChanges,0);
+});
