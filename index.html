@@ -74,6 +74,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 @media(min-width:1000px){#roster-switcher{max-height:72vh}}
 @media(max-width:820px){#roster-section .workspace{grid-template-columns:1fr}#roster-switcher{display:flex;flex-direction:row;overflow-x:auto;max-height:none;padding:0 0 4px}.roster-navitem{min-width:158px;flex:0 0 auto}.roster-sidebar input{max-width:280px}.roster-sidebar{padding:10px}}
 @media(max-width:620px){main{padding:15px 10px 60px}section{padding:15px}#roster-section .workspace{gap:10px}#preview .roster-preview{min-width:610px}.metrics{flex-direction:column}.metric{width:100%}.target-area label{display:block}.target-area select{display:block;width:100%;margin-top:10px}.char-head h3{font-size:22px}.workflow span{font-size:12px}#planner-costs{padding:12px}}
+
+.probability-fields,.probability-level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:14px 0}
+.probability-main{margin:14px 0;padding:16px;border:1px solid #526ca6;background:linear-gradient(130deg,#243752,#18283c);border-radius:11px}
+.probability-result{display:block;color:#9be2c0;font-size:clamp(23px,3vw,34px);font-variant-numeric:tabular-nums}
+.probability-main .hint{margin-top:5px}
+.probability-selected{background:#2c4364}
+#planner-costs>.advanced-cost-body>p{max-width:780px}
+#planner-costs .share-row{margin:10px 0 16px}
+#planner-costs .share-row button{min-height:44px}
+#planner-costs .cost-field input{width:100%;margin-top:5px}
+#roster .probability-main .compare-table{min-width:500px}
+@media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
 </style></head><body><main>
 <header class="site-header">
   <h1>Lost Ark · Gear Conversion Planner</h1>
@@ -104,7 +116,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
 <p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="enhancements.js"></script><script>
+</main><script src="honing-probability.js"></script><script src="enhancements.js"></script><script>
 (()=>{'use strict';
 const CLIENT='wy32v2bcawbnlnx737psangvcu',CALLBACK='https://lost-ark-gear-conversion-planner.onrender.com/',API='https://lostark.bible',AUTH='bible-pkce-v1',TOK='bible-token-v1',SAVE='gearPlanner';
 const names=['Weapon','Helmet','Shoulders','Chestpiece','Pants','Gloves'],cv=[1750,1755,1760,1765,1770,1785,1790,1795,1800,1810,1815],rar=['Legendary +0','Legendary +1','Legendary +2','Legendary +3','Legendary +4','Relic +2','Relic +3','Relic +4','Ancient +0','Ancient +2','Ancient +3'];
