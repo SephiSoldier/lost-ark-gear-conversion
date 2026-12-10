@@ -224,6 +224,26 @@ function render(){
 let activeCharacterName='';
 try{activeCharacterName=sessionStorage.getItem('gearPlannerActiveCharacter')||''}catch{}
 let activeRosterFilter='all';
+const CLASS_ASSETS=new Set(['Aeromancer','Arcanist','Artillerist','Artist','Bard','Berserker','Breaker','Deadeye','Deathblade','Destroyer','Glaivier','Guardianknight','Gunlancer','Gunslinger','Machinist','Paladin','Reaper','Scrapper','Shadowhunter','Sharpshooter','Slayer','Sorceress','Souleater','Soulfist','Striker','Summoner','Valkyrie','Wardancer','Wildsoul']);
+const BIBLE_CLASS_ALIASES={
+ arcana:'Arcanist',warlord:'Gunlancer',holyknight:'Paladin',holyknight_female:'Valkyrie',
+ berserker_female:'Slayer',elemental_master:'Sorceress',battle_master:'Wardancer',
+ infighter:'Scrapper',force_master:'Soulfist',lance_master:'Glaivier',
+ battle_master_male:'Striker',infighter_male:'Breaker',blade:'Deathblade',
+ demonic:'Shadowhunter',soul_eater:'Souleater',hawk_eye:'Sharpshooter',
+ devil_hunter:'Deadeye',devil_hunter_male:'Deadeye',blaster:'Artillerist',
+ scouter:'Machinist',devil_hunter_female:'Gunslinger',yinyangshi:'Artist',
+ weather_artist:'Aeromancer',alchemist:'Wildsoul',dragon_human:'Guardianknight',
+ dragon_knight:'Guardianknight'
+};
+function iconForClass(raw){
+ if(typeof raw!=='string'||!raw.trim())return null;
+ const normalized=raw.trim().toLowerCase().replace(/[-\s]+/g,'_');
+ const mapped=BIBLE_CLASS_ALIASES[normalized]||raw.replace(/[^\p{L}\p{N}]/gu,'').toLowerCase();
+ if(CLASS_ASSETS.has(mapped))return mapped;
+ for(const known of CLASS_ASSETS)if(known.toLowerCase()===mapped)return known;
+ return null;
+}
 function updateRosterNavigator(){
   const nav=$('#roster-switcher'),search=$('#roster-search'),count=$('#roster-count');
   if(!nav)return;
@@ -242,6 +262,8 @@ function updateRosterNavigator(){
     const button=document.createElement('button');button.type='button';button.className='roster-navitem'+(c.name===activeCharacterName?' active':'');
     button.setAttribute('aria-pressed',String(c.name===activeCharacterName));
     const avatar=document.createElement('span');avatar.className='nav-avatar';avatar.textContent=c.name.trim().slice(0,2).toUpperCase()||'LA';
+    const className=iconForClass(c.classId);
+    if(className){const icon=document.createElement('img');icon.className='class-icon';icon.src='class-icons/'+className+'.svg';icon.alt='';icon.loading='lazy';icon.decoding='async';icon.onerror=()=>{icon.remove();avatar.textContent=c.name.trim().slice(0,2).toUpperCase()||'LA'};avatar.replaceChildren(icon);avatar.title=className;}
     const copy=document.createElement('span');copy.className='nav-copy';
     const title=document.createElement('strong');title.textContent=c.name;
     const conversion=document.createElement('span');conversion.className='nav-stats';
@@ -287,7 +309,8 @@ function rosterChars(obj){
       const key=r+':'+name.toLowerCase(),ilvl=readIlvl(v.ilvl??v.itemLevel??v.item_level);
       const previous=out.get(key);
       // A character may appear in nested roster data more than once; retain a known item level.
-      out.set(key,{name,region:r,currentIlvl:ilvl??previous?.currentIlvl??null});
+      const code=v.class??v.classId??v.className??v.characterClass??null;
+      out.set(key,{name,region:r,currentIlvl:ilvl??previous?.currentIlvl??null,classId:typeof code==='string'?code:previous?.classId??null});
     }
     for(const [k,x] of Object.entries(v))if(x&&typeof x==='object'&&k!=='loadouts'&&k!=='logs')walk(x,r,depth+1);
   };
@@ -371,8 +394,8 @@ async function importRoster(){
         if(!confirm('Import gear from Lost Ark Bible? Existing character gear will be updated.'))return;
         for(const c of ready){
           const existing=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
-          if(existing){existing.levels=c.levels;existing.currentIlvl=c.currentIlvl;existing.targetMode=c.targetMode;existing.loadoutUpdated=c.loadoutUpdated;existing.loadoutSource=c.loadoutSource;existing.advancedLevels=c.advancedLevels;existing.manualEdits=false}
-          else roster.push({name:c.name,levels:c.levels,currentIlvl:c.currentIlvl,targetMode:c.targetMode,loadoutUpdated:c.loadoutUpdated,loadoutSource:c.loadoutSource,advancedLevels:c.advancedLevels,manualEdits:false});
+          if(existing){existing.levels=c.levels;existing.currentIlvl=c.currentIlvl;existing.targetMode=c.targetMode;existing.loadoutUpdated=c.loadoutUpdated;existing.loadoutSource=c.loadoutSource;existing.advancedLevels=c.advancedLevels;existing.classId=c.classId||existing.classId||null;existing.manualEdits=false}
+          else roster.push({name:c.name,levels:c.levels,currentIlvl:c.currentIlvl,targetMode:c.targetMode,loadoutUpdated:c.loadoutUpdated,loadoutSource:c.loadoutSource,advancedLevels:c.advancedLevels,classId:c.classId,manualEdits:false});
         }
         render();say('Imported '+ready.length+' characters. Current and converted ilvl and targets are shown below.');
       };
