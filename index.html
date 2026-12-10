@@ -608,6 +608,9 @@ function compareImportCharacter(c){
   if(lower||olderSnapshot||before.manualEdits){
     return {kind:'review',label:'Review',description:statusPrefix+(higher?' '+higher+' piece(s) also increased.':''),deltas,previous:before};
   }
+  const olderIlvl=Number(before.currentIlvl),updatedIlvl=Number(c.currentIlvl);
+  if(Number.isFinite(olderIlvl)&&Number.isFinite(updatedIlvl)&&olderIlvl>0&&updatedIlvl>0&&updatedIlvl<olderIlvl-0.01)
+    return {kind:'review',label:'Review',description:'The recorded current ilvl decreased compared to your saved roster.',deltas,previous:before};
   if(higher)return {kind:'upgrade',label:'Improved',description:higher+' upgraded gear piece'+(higher===1?'':'s')+' detected.',deltas,previous:before};
   const oldIlvl=Number(before.currentIlvl),newIlvl=Number(c.currentIlvl);
   if(Number.isFinite(oldIlvl)&&Number.isFinite(newIlvl)&&oldIlvl>0&&newIlvl>0&&Math.abs(oldIlvl-newIlvl)>0.01){
@@ -617,8 +620,43 @@ function compareImportCharacter(c){
   }
   return {kind:'same',label:'No change',description:'Gear honing levels match your saved character.',deltas,previous:before};
 }
-async function importRoster(){
-  say('Reading your visible roster...');const out=$('#preview');out.replaceChildren();
+function applySafeBibleChanges(ready,comparisons){
+  const updated=[];
+  for(const incoming of ready){
+    const comparison=comparisons.get(incoming.region+':'+incoming.name.toLowerCase());
+    const existing=roster.find(x=>x.name.toLowerCase()===incoming.name.toLowerCase());
+    if(!existing||!comparison||!['upgrade','updated','same'].includes(comparison.kind))continue;
+    // Keep local names, manually chosen targets and editor state. Never overwrite manual edits,
+    // a lower ilvl, an older snapshot, or a new character without explicit confirmation.
+    const changed=comparison.kind==='upgrade'||comparison.kind==='updated';
+    const oldTimestamp=Number(existing.loadoutUpdated)||0,newTimestamp=Number(incoming.loadoutUpdated)||0;
+    const refreshed=!oldTimestamp||newTimestamp>=oldTimestamp;
+    if(changed){
+      existing.levels=[...incoming.levels];
+      existing.currentIlvl=incoming.currentIlvl;
+      existing.targetMode=incoming.targetMode;
+      existing.classId=incoming.classId||existing.classId||null;
+      existing.loadoutSource=incoming.loadoutSource;
+      existing.advancedLevels=incoming.advancedLevels;
+      existing.loadoutUpdated=incoming.loadoutUpdated;
+      existing.manualEdits=false;
+      updated.push(incoming.name);
+    }else if(refreshed){
+      if(newTimestamp>oldTimestamp)existing.loadoutUpdated=incoming.loadoutUpdated;
+      if(incoming.classId)existing.classId=incoming.classId;
+      if(incoming.loadoutSource)existing.loadoutSource=incoming.loadoutSource;
+    }
+  }
+  if(updated.length){render()}else{save()}
+  return updated;
+}
+async function importRoster({automatic=false,force=false}={}){
+  if(syncing)return;
+  if(automatic&&(!bibleConnection.shouldRefresh(force)||document.visibilityState==='hidden'))return;
+  if(!token()){buttons();return}
+  syncing=true;buttons();
+  say(automatic?'Checking your connected roster for gear updates...':'Reading your visible roster...');
+  const out=$('#preview');out.replaceChildren();
   try{
     const data=await call('/api/oauth/rosters'),chars=rosterChars(data);
     if(!chars.length)throw Error('Roster response received but character fields are not recognized. No data has been changed.');
@@ -629,13 +667,16 @@ async function importRoster(){
         const d=await call('/api/oauth/loadouts/'+encodeURIComponent(c.name)+'?region='+encodeURIComponent(c.region)),parsed=gear(d);
         if(parsed.levels)ready.push({...c,levels:parsed.levels,targetMode:preferredImportTarget({...c,levels:parsed.levels}),loadoutUpdated:parsed.updated,loadoutSource:parsed.source,advancedLevels:parsed.advancedLevels,manualEdits:false});
         else miss.push(c.name+': '+parsed.reason);
-      }catch(e){miss.push(c.name+': '+e.message)}
+      }catch(e){if(e.authExpired)throw e;miss.push(c.name+': '+e.message)}
     }
     const comparisons=new Map(ready.map(c=>[c.region+':'+c.name.toLowerCase(),compareImportCharacter(c)]));
     const getComparison=c=>comparisons.get(c.region+':'+c.name.toLowerCase());
+    const applied=applySafeBibleChanges(ready,comparisons);
+    const pending=ready.filter(c=>['new','review'].includes(getComparison(c)?.kind));
+    bibleConnection.synced();buttons();
     const summary=document.createElement('div');summary.className='import-summary';
     for(const entry of [
-      [ready.length,'Ready to import','accent'],
+      [ready.length,'Gear records checked','accent'],
       [miss.length,'Unavailable',''],
       [ready.filter(c=>avg(c.levels)>=1775).length,'Converted 1775+',''],
       [ready.filter(c=>avg(c.levels)>=1800).length,'Converted 1800+','']
@@ -646,7 +687,12 @@ async function importRoster(){
       metric.append(count,name);summary.append(metric)
     }
     out.append(summary);
-    if(ready.length){
+    const resultLine=document.createElement('p');resultLine.className='bible-sync-result';
+    resultLine.textContent=applied.length
+      ?applied.length+' existing character(s) safely updated automatically.'
+      :'Saved roster checked; no safe gear changes were needed.';
+    out.append(resultLine);
+    if(pending.length){
       const changes=document.createElement('div');changes.className='import-diff-summary';
       const label=document.createElement('strong');label.textContent='Changes compared with your saved roster';
       changes.append(label);
@@ -660,7 +706,7 @@ async function importRoster(){
       changes.append(counters);
       const help=document.createElement('small');help.textContent='Green = improvement; amber = review before replacing saved gear. Hover or focus a change to see more detail.';
       changes.append(help);out.append(changes);
-      const selected=new Set(ready.filter(c=>getComparison(c)?.kind!=='review').map(c=>c.region+':'+c.name.toLowerCase()));
+      const selected=new Set(pending.filter(c=>getComparison(c)?.kind==='new').map(c=>c.region+':'+c.name.toLowerCase()));
       const importKey=c=>c.region+':'+c.name.toLowerCase();
       const table=document.createElement('table');table.className='roster-preview';
       const header=document.createElement('tr');
@@ -668,7 +714,7 @@ async function importRoster(){
         const th=document.createElement('th');th.textContent=heading;header.append(th);
       }
       table.append(header);
-      for(const c of ready){
+      for(const c of pending){
         const diff=getComparison(c);
         const tr=document.createElement('tr');tr.className='import-diff-row import-row-'+diff.kind;
         const charTd=document.createElement('td');charTd.className='import-character';charTd.textContent=c.name;
@@ -708,7 +754,7 @@ async function importRoster(){
       toggle.onclick=()=>{const expanded=wrap.classList.toggle('show-gear');toggle.textContent=expanded?'Hide gear pieces':'Show gear pieces'};actions.append(toggle);
       const b=document.createElement('button');b.className='import-commit';
       const updateImportButton=()=>{
-        b.textContent='Import '+selected.size+' / '+ready.length+' selected';
+        b.textContent='Import '+selected.size+' / '+pending.length+' selected';
         b.disabled=selected.size===0;
       };
       updateImportButton();
@@ -729,10 +775,24 @@ async function importRoster(){
       actions.append(b);out.append(actions);
     }
     if(miss.length){const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Skipped characters';d.append(summary);const list=document.createElement('ul');for(const error of miss){const li=document.createElement('li');li.textContent=error;list.append(li)}d.append(list);out.append(d)}
-    say('Review the imported roster, estimated converted ilvl and next targets before applying.');
-  }catch(e){say('Import failed: '+e.message,true)}
+    if(pending.length)say('Roster checked: '+applied.length+' updated automatically; '+pending.length+' new or flagged character(s) need review below.'+(miss.length?' '+miss.length+' unavailable.':''));
+    else say('Roster up to date. '+applied.length+' character(s) updated automatically.'+(miss.length?' '+miss.length+' loadout(s) unavailable.':''));
+  }catch(e){say((automatic?'Automatic update failed: ':'Roster refresh failed: ')+e.message,true)}
+  finally{syncing=false;buttons()}
 }
-$('#refresh').onclick=importRoster;$('#disconnect').onclick=()=>{sessionStorage.removeItem(TOK);sessionStorage.removeItem(AUTH);$('#preview').replaceChildren();buttons();say('Disconnected locally. Your saved roster remains. To revoke access at the provider, visit lostark.bible/me/apps.')};
-callback();
+$('#refresh').onclick=()=>importRoster({force:true});
+$('#disconnect').onclick=()=>{
+  bibleConnection.disconnect();sessionStorage.removeItem(AUTH);
+  $('#preview').replaceChildren();buttons();
+  say('Disconnected on this browser. Your saved characters remain. Reconnect any time to resume updates. To revoke provider access, visit lostark.bible/me/apps.');
+};
+const resumeUpdates=()=>{
+  if(document.visibilityState==='hidden'||!bibleConnection.shouldRefresh())return;
+  importRoster({automatic:true}).catch(e=>say('Automatic update error: '+e.message,true));
+};
+document.addEventListener('visibilitychange',resumeUpdates);
+window.addEventListener('focus',resumeUpdates);
+window.setInterval(resumeUpdates,5*60*1000);
+callback().then(resumeUpdates).catch(e=>say('Connection error: '+e.message,true));
 })();
 </script></body></html>
