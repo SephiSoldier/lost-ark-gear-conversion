@@ -56,3 +56,14 @@
  #roster-management .backup-actions #reset{margin:0}
  #preview .import-apply-label{padding:3px 0}
 }
+
+/* Prevent the roster's intrinsic width from forcing horizontal page scroll on tablets. */
+@media(max-width:900px){
+ #roster-section .workspace{grid-template-columns:minmax(0,1fr)!important;min-width:0;width:100%;max-width:100%}
+ #roster-section .workspace>*{min-width:0;max-width:100%;box-sizing:border-box}
+ #roster-section #roster{min-width:0;max-width:100%}
+ #roster-section .roster-sidebar{min-width:0;max-width:100%;box-sizing:border-box}
+ #roster-section .roster-sidebar #roster-switcher{min-width:0;max-width:100%}
+ #roster-section .character-card{min-width:0;max-width:100%;box-sizing:border-box}
+ #roster .char-head,#roster .metrics,#roster .target-area,#roster .gear-showcase{min-width:0}
+}
