@@ -160,15 +160,80 @@ window.GearPlannerExtensions=function(ctx){
     catch{window.prompt('Copy this character summary:',contents)}
   }
   function saveImage(c){
-    const lines=shareText(c).split('\n');
-    const canvas=document.createElement('canvas');canvas.width=1180;canvas.height=120+lines.length*50;
+    if(!validLevels(c.levels))return;
+    const W=1280,H=746,canvas=document.createElement('canvas');
+    canvas.width=W;canvas.height=H;
     const g=canvas.getContext('2d');if(!g)return;
-    g.fillStyle='#101724';g.fillRect(0,0,canvas.width,canvas.height);
-    g.strokeStyle='#4b68b8';g.lineWidth=5;g.strokeRect(16,16,canvas.width-32,canvas.height-32);
-    g.font='bold 34px system-ui,Arial';g.fillStyle='#9dc4ff';g.fillText('Lost Ark · Gear Conversion Planner',50,78);
-    g.font='22px system-ui,Arial';let y=136;
-    for(const line of lines.slice(1)){g.fillStyle=line.startsWith('Estimated converted')?'#8feab9':'#eff4ff';g.fillText(line.slice(0,95),50,y,canvas.width-95);y+=50}
-    const a=document.createElement('a');a.download='lost-ark-'+String(c.name).replace(/[^a-z0-9_-]/gi,'_')+'-conversion.png';
+    const rounded=(x,y,w,h,r)=>{
+      r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);
+      g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);
+      g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);
+      g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();
+    };
+    const rect=(x,y,w,h,r,fill,stroke)=>{
+      rounded(x,y,w,h,r);g.fillStyle=fill;g.fill();
+      if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}
+    };
+    const write=(text,x,y,size,color,weight='500',maxWidth)=>{
+      g.fillStyle=color;g.textBaseline='alphabetic';g.font=weight+' '+size+'px system-ui,Arial,sans-serif';
+      if(maxWidth){
+        let t=String(text);while(t.length>4&&g.measureText(t).width>maxWidth)t=t.slice(0,-2)+'…';
+        g.fillText(t,x,y);
+      }else g.fillText(String(text),x,y);
+    };
+    const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#142743');bg.addColorStop(.58,'#101d31');bg.addColorStop(1,'#0b1727');
+    g.fillStyle=bg;g.fillRect(0,0,W,H);
+    const glow=g.createRadialGradient(1130,10,30,1130,10,670);
+    glow.addColorStop(0,'rgba(101,130,243,.28)');glow.addColorStop(1,'rgba(101,130,243,0)');
+    g.fillStyle=glow;g.fillRect(0,0,W,H);
+    rect(24,24,W-48,H-48,28,'rgba(11,21,36,.40)','#435d88');
+    rect(58,52,60,60,17,'#4e69c6','#839cf0');write('LA',70,93,26,'#ffffff','850');
+    write('LOST ARK',139,75,17,'#aec7ff','850');
+    write('GEAR CONVERSION PLANNER',139,104,17,'#edf4ff','700');
+    write('CREATED BY SEPHISOLDIER',943,80,14,'#adc0db','700',276);
+    write('CHARACTER OVERVIEW',63,160,14,'#8baef1','800');
+    write(c.name||'Unnamed character',63,208,46,'#f2f7ff','800',1150);
+    const target=ctx.selectedTarget(c),p=target==null?null:ctx.plan(c.levels,target);
+    const cells=[
+      ['CURRENT ILVL',Number.isFinite(c.currentIlvl)?ctx.fmt(c.currentIlvl):'—','#f1f6ff','#16253b','#385172'],
+      ['AFTER CONVERSION',ctx.fmt(ctx.avg(c.levels)),'#88edc0','#173339','#4e937f'],
+      ['YOUR TARGET',target==null?'MAX · 1815':ctx.fmt(target),'#b6cbff','#1a2c4b','#5579b1']
+    ];
+    const cardX=[63,454,845],cardW=371,cardY=240,cardH=126;
+    for(let i=0;i<3;i++){
+      const [label,value,color,fill,border]=cells[i],x=cardX[i];
+      rect(x,cardY,cardW,cardH,17,fill,border);
+      write(label,x+21,cardY+36,13,'#b4c7e1','800');
+      write(value,x+21,cardY+93,40,color,'850',cardW-42);
+    }
+    const planY=394;
+    rect(63,planY,1153,126,17,'#1b2f48','#48688f');
+    rect(63,planY,5,126,2,'#8baaff');
+    write('RECOMMENDED HONING PLAN',86,planY+29,13,'#abc8ff','850');
+    const planHeadline=target==null?'Maximum supported conversion reached':
+      !p?'No supported route to this target':
+      p.cost===0?'Target already reached':
+      p.cost+' successful honing '+(p.cost===1?'level':'levels')+' to reach '+target;
+    write(planHeadline,86,planY+67,23,'#f0f7ff','800',1080);
+    let note='';
+    if(target==null)note='No additional upgrades needed.';
+    else if(p&&p.cost){
+      const upgrades=p.levels.map((n,i)=>n>c.levels[i]?ctx.names[i]+' +'+c.levels[i]+' → +'+n:null).filter(Boolean);
+      note=upgrades.join('  ·  ');
+    }else note=p?'No additional upgrades required.':'Check your target and current gear.';
+    write(note,86,planY+100,16,'#b9d1ee','500',1094);
+    write('CURRENT EQUIPMENT',63,561,14,'#9fbdf0','850');
+    const labels=ctx.names,chipY=579,chipW=(1153-5*12)/6;
+    for(let i=0;i<6;i++){
+      const x=63+i*(chipW+12);rect(x,chipY,chipW,75,12,'#14263c','#355072');
+      write(labels[i].toUpperCase(),x+13,chipY+27,11,'#a5bad7','750',chipW-23);
+      write('+'+c.levels[i],x+13,chipY+58,25,'#eff5ff','850');
+    }
+    g.strokeStyle='#38516d';g.lineWidth=1;g.beginPath();g.moveTo(63,683);g.lineTo(1215,683);g.stroke();
+    write('lost-ark-gear-conversion-planner.onrender.com',63,711,15,'#bfd0ec','600',660);
+    g.textAlign='right';write('UNOFFICIAL CONVERSION ESTIMATE',1215,711,13,'#8ba2c3','700');g.textAlign='left';
+    const a=document.createElement('a');
+    a.download='lost-ark-'+String(c.name||'character').replace(/[^a-z0-9_-]/gi,'_')+'-conversion.png';
     a.href=canvas.toDataURL('image/png');a.click();
   }
   const strip=el('details','roster-overview-details');strip.id='planner-overview';
