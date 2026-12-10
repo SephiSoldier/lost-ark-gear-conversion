@@ -457,7 +457,38 @@ document.querySelectorAll('#mobile-planner-nav [data-jump]').forEach(button=>{
    node?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
  };
 });
-$('#add').onclick=()=>{let n=1;while(roster.some(c=>c.name==='New character '+n))n++;activeCharacterName='New character '+n;roster.push({name:activeCharacterName,targetMode:'auto',levels:[21,21,21,21,21,21],editorOpen:true});render()};$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';render()}};
+$('#add').onclick=()=>{let n=1;while(roster.some(c=>c.name==='New character '+n))n++;activeCharacterName='New character '+n;roster.push({name:activeCharacterName,targetMode:'auto',levels:[21,21,21,21,21,21],editorOpen:true});render()};
+$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';render()}};
+const backupFeedback=(text,error=false)=>{
+  const panel=$('#backup-message');panel.textContent=text;panel.classList.toggle('backup-error',error);
+};
+$('#backup-export').onclick=()=>{
+  try{
+    let costs=null;try{costs=JSON.parse(localStorage.getItem('gearPlannerCostsV1')||'null')}catch{}
+    const json=JSON.stringify(window.GearPlannerBackup.makeBackup(roster,costs),null,2);
+    const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;
+    a.download='lost-ark-roster-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1200);
+    backupFeedback('Backup downloaded: '+roster.length+' characters. Keep this file somewhere safe.');
+  }catch(error){backupFeedback('Could not export backup: '+error.message,true)}
+};
+$('#backup-import').onclick=()=>$('#backup-import-file').click();
+$('#backup-import-file').onchange=async()=>{
+  const input=$('#backup-import-file'),file=input.files?.[0];input.value='';
+  if(!file)return;
+  try{
+    if(file.size>window.GearPlannerBackup.MAX_FILE_SIZE)throw Error('Backup exceeds the 2 MB limit.');
+    const imported=window.GearPlannerBackup.parseBackup(await file.text());
+    if(!confirm('Replace your '+roster.length+' saved character(s) with '+imported.characters.length+' from this backup? This will overwrite your local roster.'))return;
+    if(imported.costSettings!==null)localStorage.setItem('gearPlannerCostsV1',JSON.stringify(imported.costSettings));
+    roster=imported.characters;activeCharacterName=roster[0]?.name||'';
+    $('#roster-search').value='';activeRosterFilter='all';
+    render();enhancements?.reloadCosts?.();
+    backupFeedback('Backup restored: '+roster.length+' characters.'+(imported.costSettings?' Custom cost settings restored.':''));
+  }catch(error){backupFeedback('Could not restore: '+error.message,true)}
+};
 enhancements=window.GearPlannerExtensions?.({getRoster:()=>roster,names,level,avg,plan,selectedTarget,fmt,iconForClass,selectCharacter:name=>{activeCharacterName=name;activeRosterFilter='all';$('#roster-search').value='';updateRosterNavigator()}})||null;
 $('#table').innerHTML='<tr><th>Honing</th><th>Current ilvl</th><th>Converted</th><th>New gear</th></tr>'+cv.map((n,i)=>'<tr><td>+'+(i+15)+'</td><td>'+(1750+i*5)+'</td><td>'+n+'</td><td>'+rar[i]+'</td></tr>').join('');render();
 const say=(t,error=false)=>{$('#message').textContent=t;$('#message').className='status'+(error?' warn':'')};const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/g,'');const token=()=>{try{const t=JSON.parse(sessionStorage.getItem(TOK)||'null');if(t&&t.expires>Date.now())return t.access_token}catch{}return null};const buttons=()=>{$('#connect').hidden=!!token();$('#refresh').hidden=!token();$('#disconnect').hidden=!token()};buttons();
@@ -508,6 +539,12 @@ function gear(payload){
   }
   return{levels:null,reason:reason||'No complete supported T4.5 equipment'};
 }
+function preferredImportTarget(c){
+  const existing=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
+  if(!existing||existing.targetMode===undefined||existing.targetMode==='auto')return 'auto';
+  const requested=Number(existing.targetMode);
+  return targetsFor(c.levels).includes(requested)?String(requested):'auto';
+}
 function compareImportCharacter(c){
   const before=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
   if(!before)return {kind:'new',label:'New',description:'New character to add.',deltas:Array(6).fill(null),previous:null};
@@ -540,7 +577,7 @@ async function importRoster(){
       say('Checking recorded gear for '+c.name+'...');
       try{
         const d=await call('/api/oauth/loadouts/'+encodeURIComponent(c.name)+'?region='+encodeURIComponent(c.region)),parsed=gear(d);
-        if(parsed.levels)ready.push({...c,levels:parsed.levels,targetMode:'auto',loadoutUpdated:parsed.updated,loadoutSource:parsed.source,advancedLevels:parsed.advancedLevels,manualEdits:false});
+        if(parsed.levels)ready.push({...c,levels:parsed.levels,targetMode:preferredImportTarget({...c,levels:parsed.levels}),loadoutUpdated:parsed.updated,loadoutSource:parsed.source,advancedLevels:parsed.advancedLevels,manualEdits:false});
         else miss.push(c.name+': '+parsed.reason);
       }catch(e){miss.push(c.name+': '+e.message)}
     }
@@ -573,6 +610,8 @@ async function importRoster(){
       changes.append(counters);
       const help=document.createElement('small');help.textContent='Green = improvement; amber = review before replacing saved gear. Hover or focus a change to see more detail.';
       changes.append(help);out.append(changes);
+      const selected=new Set(ready.filter(c=>getComparison(c)?.kind!=='review').map(c=>c.region+':'+c.name.toLowerCase()));
+      const importKey=c=>c.region+':'+c.name.toLowerCase();
       const table=document.createElement('table');table.className='roster-preview';
       const header=document.createElement('tr');
       for(const heading of ['Character','Change','Current ilvl','Converted ilvl','Gear status','Target',...names]){
@@ -582,19 +621,24 @@ async function importRoster(){
       for(const c of ready){
         const diff=getComparison(c);
         const tr=document.createElement('tr');tr.className='import-diff-row import-row-'+diff.kind;
-        for(const t of [c.name,c.currentIlvl===null?'—':fmt(c.currentIlvl),fmt(avg(c.levels))]){
-          const td=document.createElement('td');td.textContent=t;
-          if(t===c.name){
-            td.className='import-character';
-            const ic=window.GearDashboard?.makeClassIcon(c,iconForClass,'import-class-icon');
-            if(ic)td.prepend(ic);
-          }
-          tr.append(td);
-        }
+        const charTd=document.createElement('td');charTd.className='import-character';charTd.textContent=c.name;
+        const ic=window.GearDashboard?.makeClassIcon(c,iconForClass,'import-class-icon');if(ic)charTd.prepend(ic);
+        tr.append(charTd);
         const changeTd=document.createElement('td');changeTd.className='import-change-cell';
         const changeChip=document.createElement('span');changeChip.className='import-change import-change-'+diff.kind;
         changeChip.textContent=diff.label;changeChip.title=diff.description;changeChip.tabIndex=0;
-        changeChip.setAttribute('aria-label',diff.label+': '+diff.description);changeTd.append(changeChip);tr.append(changeTd);
+        changeChip.setAttribute('aria-label',diff.label+': '+diff.description);
+        const apply=document.createElement('label');apply.className='import-apply-label';
+        const check=document.createElement('input');check.type='checkbox';check.checked=selected.has(importKey(c));
+        check.setAttribute('aria-label','Import '+c.name+(diff.kind==='review'?' (review required)':''));
+        const applyText=document.createElement('span');applyText.textContent='Apply';
+        check.onchange=()=>{
+          if(check.checked)selected.add(importKey(c));else selected.delete(importKey(c));
+          updateImportButton();
+        };
+        apply.append(check,applyText);changeTd.append(changeChip,apply);tr.append(changeTd);
+        const currentTd=document.createElement('td');currentTd.textContent=c.currentIlvl===null?'—':fmt(c.currentIlvl);tr.append(currentTd);
+        const convertedTd=document.createElement('td');convertedTd.textContent=fmt(avg(c.levels));tr.append(convertedTd);
         const statusTd=document.createElement('td');
         const badge=window.GearDashboard?.status(c);statusTd.append(badge||document.createTextNode('—'));tr.append(statusTd);
         const targetTd=document.createElement('td');
@@ -612,15 +656,25 @@ async function importRoster(){
       const actions=document.createElement('div');actions.className='import-actions';
       const toggle=document.createElement('button');toggle.type='button';toggle.className='link-button';toggle.textContent='Show gear pieces';
       toggle.onclick=()=>{const expanded=wrap.classList.toggle('show-gear');toggle.textContent=expanded?'Hide gear pieces':'Show gear pieces'};actions.append(toggle);
-      const b=document.createElement('button');b.textContent='Import '+ready.length+' characters';b.className='import-commit';
+      const b=document.createElement('button');b.className='import-commit';
+      const updateImportButton=()=>{
+        b.textContent='Import '+selected.size+' / '+ready.length+' selected';
+        b.disabled=selected.size===0;
+      };
+      updateImportButton();
       b.onclick=()=>{
-        if(!confirm('Import gear from Lost Ark Bible? Existing character gear will be updated.'))return;
-        for(const c of ready){
+        const chosen=ready.filter(c=>selected.has(importKey(c)));
+        if(!chosen.length)return;
+        const flagged=chosen.filter(c=>getComparison(c)?.kind==='review');
+        const warning=flagged.length
+          ?' WARNING: '+flagged.length+' reviewed character(s) include lower gear, older data or manual changes that will be overwritten.':'';
+        if(!confirm('Import '+chosen.length+' selected character(s) from Lost Ark Bible? Existing gear will be updated, but compatible personal targets will be preserved.'+warning))return;
+        for(const c of chosen){
           const existing=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
           if(existing){existing.levels=c.levels;existing.currentIlvl=c.currentIlvl;existing.targetMode=c.targetMode;existing.loadoutUpdated=c.loadoutUpdated;existing.loadoutSource=c.loadoutSource;existing.advancedLevels=c.advancedLevels;existing.classId=c.classId||existing.classId||null;existing.manualEdits=false}
           else roster.push({name:c.name,levels:c.levels,currentIlvl:c.currentIlvl,targetMode:c.targetMode,loadoutUpdated:c.loadoutUpdated,loadoutSource:c.loadoutSource,advancedLevels:c.advancedLevels,classId:c.classId,manualEdits:false});
         }
-        render();out.replaceChildren();say('Imported '+ready.length+' characters. Current and converted ilvl and targets are shown below.');
+        render();out.replaceChildren();say('Imported '+chosen.length+' characters. Personal targets were kept where still valid.');
       };
       actions.append(b);out.append(actions);
     }
