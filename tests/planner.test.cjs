@@ -71,7 +71,7 @@ test("backup rejects dangerous or unsupported payloads without side effects",()=
  assert.throws(()=>transport.parseBackup(make(Array(101).fill(sample()))),/100 characters/i);
 });
 test("sync preserves compatible targets, flags older and lower imported data",()=>{
- const snippet=html.slice(html.indexOf("function preferredImportTarget(c){"),html.indexOf("async function importRoster(){"));
+ const snippet=html.slice(html.indexOf("function preferredImportTarget(c){"),html.indexOf("function applySafeBibleChanges("));
  assert.ok(snippet.startsWith("function preferredImportTarget(c){"),"Could not locate sync rules");
  const saved=[sample()];
  const sync=Function("roster","targetsFor","avg",snippet+";return {preferredImportTarget,compareImportCharacter};")(saved,algo.targetsFor,algo.avg);
