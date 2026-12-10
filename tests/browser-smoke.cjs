@@ -84,6 +84,15 @@ async function run(){
        assert.equal(await page.locator("#mobile-planner-nav").isVisible(),false);
      }
      const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
+     if(overflow>12){
+       const offenders=await page.evaluate(()=>[...document.querySelectorAll("body *")].map(node=>({
+         selector:node.tagName.toLowerCase()+(node.id?"#"+node.id:"")+(typeof node.className==="string"&&node.className? "."+node.className.trim().split(/\\s+/).slice(0,3).join("."):""),
+         right:Math.round(node.getBoundingClientRect().right),
+         left:Math.round(node.getBoundingClientRect().left),
+         scroll:node.scrollWidth,client:node.clientWidth
+       })).filter(el=>el.right>innerWidth+8).sort((a,b)=>b.right-a.right).slice(0,14));
+       console.error("Horizontal overflow offenders at "+width+"px",JSON.stringify(offenders));
+     }
      assert.ok(overflow<=12,"Unexpected horizontal page overflow at "+width+"px: "+overflow+"px");
    }
    assert.deepEqual(errors,[],"Browser JavaScript errors");
