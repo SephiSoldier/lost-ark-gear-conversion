@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .roster-navitem.active .nav-avatar{background:#506ac0;color:#fff}
 .roster-navitem .nav-copy{min-width:0;flex:1}
 .roster-navitem strong{display:block;margin:0;color:#f0f6ff;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.roster-navitem .nav-stats{display:block;color:#bdd1e8;font-size:11px;line-height:1.45;margin:3px 0 0}
+.roster-navitem .nav-stats{display:block;color:#bdd1e8;font-size:11px;line-height:1.45;margin:3px 0 0;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .roster-navitem .nav-converted{color:#8de3ba;font-weight:800}
 .roster-navitem .nav-target{display:block;color:#a3b6d2;font-size:10px;margin-top:2px}
 .roster-navitem .nav-chevron{color:#839fc3;font-size:20px;margin-left:1px}
