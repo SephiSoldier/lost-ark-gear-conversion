@@ -145,9 +145,9 @@ window.GearPlannerExtensions=function(ctx){
       'Character: '+c.name,
       'Current ilvl: '+(Number.isFinite(c.currentIlvl)?ctx.fmt(c.currentIlvl):'not imported'),
       'Estimated converted ilvl: '+ctx.fmt(ctx.avg(c.levels)),
-      'Target: '+(target??'max reached'),
+      'Target: '+(target===null?'maximum supported (1815)':target),
       'Gear: '+c.levels.map((n,i)=>ctx.names[i]+' +'+n).join(' | '),
-      'Recommendation: '+(p?p.cost+' successful honing levels'+(p.cost?' · '+p.levels.map((n,i)=>n>c.levels[i]?ctx.names[i]+' +'+n:'').filter(Boolean).join(', '):''):'unavailable'),
+      'Recommendation: '+(target===null?'No upgrades needed — maximum supported conversion reached':p?p.cost+' successful honing levels'+(p.cost?' · '+p.levels.map((n,i)=>n>c.levels[i]?ctx.names[i]+' +'+n:'').filter(Boolean).join(', '):''):'Target unavailable'),
       'https://lost-ark-gear-conversion-planner.onrender.com/',
       'Unofficial estimate; verify against the in-game conversion.'
     ];
