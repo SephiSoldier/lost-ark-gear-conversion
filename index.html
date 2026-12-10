@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"></head><body><main>
 <header class="site-header">
   <div class="brand-line"><div class="brand-sigil" aria-hidden="true">✦</div><div><span class="brand-eyebrow">Part 2 gear planning tools</span><h1>Lost Ark · Gear Conversion Planner</h1></div></div>
   <div class="row"><span class="site-credit">Created by <strong>SephiSoldier</strong></span><a class="discord" href="https://discord.com/invite/euc-lostark" target="_blank" rel="noopener noreferrer">💬 Join our Discord</a></div>
@@ -104,6 +104,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   <div class="section-heading"><span class="section-number">02</span><h2>Choose a character &amp; plan upgrades</h2></div>
   <p class="hint">Select a character to see the current and converted ilvl, pick a target and view the recommended upgrades. Advanced tools are optional.</p>
   <div class="row roster-actions"><button id="add">+ Add character manually</button></div>
+  <div class="mobile-character-picker" id="mobile-character-picker">
+    <label for="mobile-character-select">Selected character</label>
+    <select id="mobile-character-select" aria-label="Select your character on mobile">
+      <option value="">No characters imported</option>
+    </select>
+  </div>
   <div class="workspace">
     <aside class="roster-sidebar" aria-label="Choose a character">
       <div class="roster-sidebar-head"><h3>Your characters</h3><span class="roster-count" id="roster-count">0</span></div>
@@ -125,10 +131,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   </div>
   <details class="roster-management"><summary>Roster management</summary><p>Removing or clearing characters only changes this browser's saved roster.</p><button id="reset">Clear roster</button></details>
 </section>
+<nav id="mobile-planner-nav" class="mobile-planner-nav" aria-label="Mobile planner navigation">
+  <button type="button" data-jump="import" aria-label="Go to import roster"><span aria-hidden="true">⇩</span>Import</button>
+  <button type="button" data-jump="character" aria-label="Choose a character"><span aria-hidden="true">☷</span>Characters</button>
+  <button type="button" data-jump="planner" aria-label="Go to character planner"><span aria-hidden="true">✦</span>Planner</button>
+  <button type="button" data-jump="gear" aria-label="Open gear comparison"><span aria-hidden="true">⚒</span>Gear</button>
+</nav>
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
 <p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="honing-probability.js?v=20261210-2"></script><script src="enhancements.js?v=20261210-3"></script><script src="dashboard-extras.js?v=20261210-1"></script><script>
+</main><script src="enhancements.js?v=20261210-3"></script><script src="dashboard-extras.js?v=20261210-2"></script><script>
 (()=>{'use strict';
 const CLIENT='wy32v2bcawbnlnx737psangvcu',CALLBACK='https://lost-ark-gear-conversion-planner.onrender.com/',API='https://lostark.bible',AUTH='bible-pkce-v1',TOK='bible-token-v1',SAVE='gearPlanner';
 const names=['Weapon','Helmet','Shoulders','Chestpiece','Pants','Gloves'],cv=[1750,1755,1760,1765,1770,1785,1790,1795,1800,1810,1815],rar=['Legendary +0','Legendary +1','Legendary +2','Legendary +3','Legendary +4','Relic +2','Relic +3','Relic +4','Ancient +0','Ancient +2','Ancient +3'];
@@ -228,7 +240,7 @@ function render(){
     renameLabel.append(rename);editActions.append(renameLabel,del);editor.append(editActions,g);
     editor.ontoggle=()=>{if(editor.isConnected)c.editorOpen=editor.open};
     s.append(editor);
-    window.GearDashboard?.decorateCharacter(s,c,{avg,fmt,selectedTarget,plan,names});
+    window.GearDashboard?.decorateCharacter(s,c,{avg,fmt,selectedTarget,plan,names,level,iconForClass});
     root.append(s)
   });
   save();
@@ -307,7 +319,20 @@ function updateRosterNavigator(){
     const chevron=document.createElement('span');chevron.className='nav-chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='›';
     button.append(avatar,copy,chevron);
     button.onclick=()=>{activeCharacterName=c.name;updateRosterNavigator()};
+    if(className)window.GearDashboard?.applyTheme(button,c,iconForClass);
     nav.append(button);
+  }
+  const mobileSelect=$('#mobile-character-select');
+  if(mobileSelect){
+    mobileSelect.replaceChildren();
+    if(!roster.length){mobileSelect.add(new Option('No characters imported',''));mobileSelect.disabled=true}
+    else{
+      mobileSelect.disabled=false;
+      for(const c of roster.slice().sort((a,b)=>avg(b.levels)-avg(a.levels)||a.name.localeCompare(b.name))){
+        mobileSelect.add(new Option(c.name+' · '+fmt(avg(c.levels))+' ilvl',c.name));
+      }
+      mobileSelect.value=activeCharacterName;
+    }
   }
   for(const b of document.querySelectorAll('#roster-filters [data-filter]'))
     b.setAttribute('aria-pressed',String(b.dataset.filter===activeRosterFilter));
@@ -325,6 +350,22 @@ document.querySelectorAll('#roster-group-toggles [data-group]').forEach(button=>
   button.onclick=()=>{activeRosterGrouping=button.dataset.group;updateRosterNavigator()};
 });
 $('#roster-search').addEventListener('input',updateRosterNavigator);
+$('#mobile-character-select').onchange=()=>{
+  activeRosterFilter='all';$('#roster-search').value='';
+  activeCharacterName=$('#mobile-character-select').value;updateRosterNavigator();
+};
+document.querySelectorAll('#mobile-planner-nav [data-jump]').forEach(button=>{
+ button.onclick=()=>{
+   const section=button.dataset.jump;
+   if(section==='gear')window.GearDashboard?.setViewMode('detailed');
+   const selector=section==='import'?'#import-section':
+      section==='character'?'#mobile-character-picker':
+      section==='gear'?'#roster .gear-comparison':'#roster .character-card:not([hidden])';
+   const node=document.querySelector(selector);
+   const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+   node?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+ };
+});
 $('#add').onclick=()=>{let n=1;while(roster.some(c=>c.name==='New character '+n))n++;activeCharacterName='New character '+n;roster.push({name:activeCharacterName,targetMode:'auto',levels:[21,21,21,21,21,21],editorOpen:true});render()};$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';render()}};
 enhancements=window.GearPlannerExtensions?.({getRoster:()=>roster,names,level,avg,plan,selectedTarget,fmt,iconForClass})||null;
 $('#table').innerHTML='<tr><th>Honing</th><th>Current ilvl</th><th>Converted</th><th>New gear</th></tr>'+cv.map((n,i)=>'<tr><td>+'+(i+15)+'</td><td>'+(1750+i*5)+'</td><td>'+n+'</td><td>'+rar[i]+'</td></tr>').join('');render();
