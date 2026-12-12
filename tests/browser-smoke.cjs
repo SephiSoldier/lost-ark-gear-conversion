@@ -20,8 +20,12 @@ async function run(){
    const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});
    page.on("pageerror",error=>errors.push(String(error)));
    await page.addInitScript(data=>localStorage.setItem("gearPlanner",JSON.stringify(data)),characters);
-   const response=await page.goto(ORIGIN,{waitUntil:"load"});
+   const response=await page.goto(ORIGIN+"?utm_source=chatgpt.com&utm_campaign=shared&keep=ok#planner",{waitUntil:"load"});
    assert.equal(response.status(),200);
+   assert.equal(new URL(page.url()).searchParams.has("utm_source"),false,"Remove chat-provided tracking source from browser address bar");
+   assert.equal(new URL(page.url()).searchParams.has("utm_campaign"),false,"Remove all UTM tracking parameters");
+   assert.equal(new URL(page.url()).searchParams.get("keep"),"ok","Preserve non-tracking parameters");
+   assert.equal(new URL(page.url()).hash,"#planner","Preserve navigation fragment");
    await page.locator("#roster > .character-card").first().waitFor();
    assert.equal(await page.locator("#roster > .character-card").count(),3,"All characters should render");
    assert.equal(await page.locator("#planner-overview .milestone-summary").count(),3,"Three milestone cards expected");
