@@ -167,3 +167,22 @@ test("safe automatic Bible sync updates only verified improvements",()=>{
  assert.equal(rendered,1);
  assert.equal(savedChanges,0);
 });
+
+test("public social preview is a 1200x630 PNG with crawler-ready metadata",()=>{
+ const image=fs.readFileSync(path.join(root,"social-preview-v1.png"));
+ assert.equal(image.subarray(0,8).toString("hex"),"89504e470d0a1a0a","Social image must be PNG");
+ assert.equal(image.readUInt32BE(16),1200,"Image width should be 1200px");
+ assert.equal(image.readUInt32BE(20),630,"Image height should be 630px");
+ const head=html.split("</head>")[0];
+ const imageUrl="https://lost-ark-gear-conversion-planner.onrender.com/social-preview-v1.png";
+ for(const meta of [
+  'property="og:title"', 'property="og:description"', 'property="og:site_name"',
+  'property="og:url"', 'property="og:type"', 'property="og:image"',
+  'property="og:image:width" content="1200"',
+  'property="og:image:height" content="630"',
+  'name="twitter:card" content="summary_large_image"',
+  'name="twitter:image" content="'+imageUrl+'"'
+ ])assert.ok(head.includes(meta),"Missing crawler-visible metadata: "+meta);
+ assert.ok(head.includes(imageUrl),"Open Graph image must use a public absolute URL");
+ assert.ok(!head.includes("utm_source="),"Canonical social URL should be clean");
+});
