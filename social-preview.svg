@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="share-title share-desc">
+  <title id="share-title">Lost Ark Gear Conversion Planner</title>
+  <desc id="share-desc">Dark blue and gold social preview for the Lost Ark gear conversion and honing planner by SephiSoldier, with an illustrated upgrade dashboard.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14263d"/>
+      <stop offset=".55" stop-color="#101c30"/>
+      <stop offset="1" stop-color="#0b1528"/>
+    </linearGradient>
+    <linearGradient id="titleGold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f6ddb0"/>
+      <stop offset=".55" stop-color="#e5b977"/>
+      <stop offset="1" stop-color="#c78b49"/>
+    </linearGradient>
+    <linearGradient id="highlight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#304e73"/>
+      <stop offset="1" stop-color="#1b304d"/>
+    </linearGradient>
+    <linearGradient id="progress" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7eafdf"/>
+      <stop offset="1" stop-color="#f0c77e"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#4f79ad" stop-opacity=".34"/>
+      <stop offset="1" stop-color="#4f79ad" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M44 0H0V44" fill="none" stroke="#688db8" stroke-opacity=".08" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <ellipse cx="820" cy="228" rx="580" ry="465" fill="url(#glow)"/>
+  <path d="M0 525L380 155M385 630L1015 0M875 630L1200 305" stroke="#94b7e6" stroke-opacity=".055" stroke-width="28"/>
+  <path d="M0 0H1200" stroke="#eac388" stroke-width="7"/>
+  <path d="M70 98L89 57L108 98L89 112Z" fill="#eac388"/>
+  <path d="M77 88H101M89 70V105" stroke="#2b344b" stroke-width="3"/>
+
+  <rect x="123" y="58" width="255" height="36" rx="18" fill="#23374f" stroke="#4d6786" stroke-width="1.5"/>
+  <circle cx="142" cy="76" r="4" fill="#a3d8ba"/>
+  <text x="155" y="82" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="700" fill="#c6d9f0" letter-spacing="1.1">COMMUNITY PLANNER</text>
+
+  <text x="72" y="201" font-family="DejaVu Sans, sans-serif" font-size="60" font-weight="900" letter-spacing="5" fill="url(#titleGold)">LOST ARK</text>
+  <rect x="76" y="226" width="66" height="5" rx="2.5" fill="#e5b977"/>
+  <text x="72" y="303" font-family="DejaVu Sans, sans-serif" font-size="45" font-weight="850" fill="#eef5ff" letter-spacing="-1">GEAR CONVERSION</text>
+  <text x="70" y="384" font-family="DejaVu Sans, sans-serif" font-size="76" font-weight="900" fill="#eef5ff" letter-spacing="1">PLANNER</text>
+  <text x="77" y="436" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#b9cde6">Estimate converted item level.</text>
+  <text x="77" y="466" font-family="DejaVu Sans, sans-serif" font-size="21" fill="#b9cde6">Find your next honing upgrades.</text>
+
+  <rect x="76" y="508" width="161" height="34" rx="17" fill="#213a4b" stroke="#447c77"/>
+  <circle cx="95" cy="525" r="5" fill="#a8e8c9"/>
+  <text x="109" y="530" font-family="DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#caeadd">Roster import</text>
+  <rect x="250" y="508" width="158" height="34" rx="17" fill="#213653" stroke="#496b9d"/>
+  <circle cx="269" cy="525" r="5" fill="#9ac8fc"/>
+  <text x="283" y="530" font-family="DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#d2e0fa">Gear planning</text>
+  <rect x="420" y="508" width="136" height="34" rx="17" fill="#383041" stroke="#846d9e"/>
+  <circle cx="438" cy="525" r="5" fill="#cfb3fc"/>
+  <text x="451" y="530" font-family="DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#ebdafa">Alt comparison</text>
+
+  <path d="M76 576H618" stroke="#597390" stroke-opacity=".55"/>
+  <text x="77" y="600" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#819bb9">By SephiSoldier</text>
+  <text x="310" y="600" font-family="DejaVu Sans, sans-serif" font-size="13" fill="#819bb9">lost-ark-gear-conversion-planner.onrender.com</text>
+
+  <!-- Conceptual interface illustration, not live gear statistics. -->
+  <rect x="693" y="62" width="438" height="516" rx="24" fill="#0b1626" stroke="#577398" stroke-width="2"/>
+  <rect x="706" y="76" width="412" height="489" rx="18" fill="url(#highlight)" stroke="#819dbb" stroke-opacity=".26"/>
+  <path d="M706 94Q706 76 724 76H1100Q1118 76 1118 94V152H706Z" fill="#2a3e57"/>
+  <circle cx="742" cy="113" r="16" fill="#3c506d" stroke="#8098b6"/>
+  <path d="M742 101L752 113L742 126L732 113Z" fill="#e2bb7d"/>
+  <text x="772" y="110" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="800" fill="#b8cdea" letter-spacing="1">GEAR CONVERSION</text>
+  <text x="772" y="130" font-family="DejaVu Sans, sans-serif" font-size="12" fill="#88a6cc">Character planning overview</text>
+  <rect x="975" y="98" width="125" height="31" rx="15.5" fill="#2c513f" stroke="#659c7d"/>
+  <circle cx="994" cy="114" r="5" fill="#8fe0aa"/>
+  <text x="1007" y="119" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="800" fill="#bcf0d0">SYNCED</text>
+  <text x="735" y="191" font-family="DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#9ebad9" letter-spacing="1">ESTIMATED CONVERTED ILVL</text>
+  <text x="733" y="239" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="850" fill="#f3f6fe">1790.00</text>
+  <path d="M916 223H952M943 214L953 223L943 232" fill="none" stroke="#eac082" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="966" y="239" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="850" fill="#f1cd96">1810</text>
+  <rect x="736" y="267" width="356" height="13" rx="6.5" fill="#0d1d30"/>
+  <rect x="736" y="267" width="249" height="13" rx="6.5" fill="url(#progress)"/>
+  <circle cx="985" cy="273.5" r="9" fill="#f5d399" stroke="#f8e6c6" stroke-width="2"/>
+
+  <text x="737" y="323" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="800" letter-spacing="1" fill="#c2d6ef">RECOMMENDED UPGRADES</text>
+  <g>
+    <rect x="734" y="341" width="110" height="92" rx="10" fill="#3a342f" stroke="#c49b63" stroke-width="2"/>
+    <rect x="853" y="341" width="110" height="92" rx="10" fill="#213952" stroke="#607da0"/>
+    <rect x="972" y="341" width="110" height="92" rx="10" fill="#3a342f" stroke="#c49b63" stroke-width="2"/>
+    <path d="M774 362L804 362L800 381L788 391L778 380Z" fill="#e2bc7e" stroke="#f1d29a" stroke-width="2"/>
+    <path d="M895 362L922 362L930 378L909 389L888 378Z" fill="#83a6d0" stroke="#bcd1ec" stroke-width="2"/>
+    <path d="M1009 364L1045 364L1037 386L1018 386Z" fill="#e2bc7e" stroke="#f1d29a" stroke-width="2"/>
+    <text x="789" y="411" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="800" fill="#f0d49b" text-anchor="middle">+22</text>
+    <text x="908" y="411" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="800" fill="#e1edfc" text-anchor="middle">+21</text>
+    <text x="1027" y="411" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="800" fill="#f0d49b" text-anchor="middle">+22</text>
+    <text x="789" y="451" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#afc7e2" text-anchor="middle">Weapon</text>
+    <text x="908" y="451" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#afc7e2" text-anchor="middle">Helmet</text>
+    <text x="1027" y="451" font-family="DejaVu Sans, sans-serif" font-size="11" fill="#afc7e2" text-anchor="middle">Shoulders</text>
+  </g>
+  <rect x="733" y="474" width="366" height="63" rx="11" fill="#172c3c" stroke="#4a816e"/>
+  <circle cx="757" cy="505" r="9" fill="#2c6254" stroke="#72c29d"/>
+  <path d="M752 505L755.5 509L763 500" fill="none" stroke="#b3f2d4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="779" y="501" font-family="DejaVu Sans, sans-serif" font-size="13" font-weight="800" fill="#b5f0d0">Smart honing route</text>
+  <text x="779" y="520" font-family="DejaVu Sans, sans-serif" font-size="11.5" fill="#9fbacc">Compare pieces and plan ahead</text>
+</svg>
