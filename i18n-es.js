@@ -396,6 +396,35 @@ Object.assign(D,{
 "Loading...":"Cargando...",
 "Copied diagnostic report!":"¡Informe de diagnóstico copiado!"
 });
+Object.assign(D,{
+"Lost Ark · Gear Conversion Planner":"Lost Ark · Calculadora de conversión de equipo",
+"Lost Ark Gear Conversion Planner":"Calculadora de conversión de equipo de Lost Ark",
+"Lost Ark Bible OAuth uses the":"La autenticación OAuth de Lost Ark Bible utiliza los permisos",
+"and":"y",
+"scopes. Hidden characters and unavailable recorded equipment cannot be imported. No passwords are requested. By default, access tokens remain in the current browser session. If you enable 'Keep Lost Ark Bible connected', the read-only roster token is also saved on this device until expiration; this option is not recommended on shared devices. You can disconnect here or revoke authorization in your Lost Ark Bible account.":"Los personajes ocultos y el equipo no registrado no se pueden importar. No se solicitan contraseñas. De forma predeterminada, los tokens de acceso se mantienen solo durante la sesión del navegador. Si activas «Mantener Lost Ark Bible conectado», el token de solo lectura también se guarda en este dispositivo hasta que caduque. No se recomienda en dispositivos compartidos. Puedes desconectar aquí o revocar la autorización desde tu cuenta de Lost Ark Bible.",
+"Unofficial, free fan-made tool by SephiSoldier. Not endorsed by, sponsored by, or affiliated with Smilegate RPG or Amazon Games. Lost Ark artwork © Smilegate RPG.":"Herramienta gratuita y no oficial creada por SephiSoldier para la comunidad. No cuenta con el patrocinio ni la aprobación de Smilegate RPG o Amazon Games y no está afiliada a estas empresas. Arte de Lost Ark © Smilegate RPG.",
+"Open a character's Materials & Inventory tool to edit these amounts; your values are shared across the roster.":"Abre «Materiales necesarios e inventario» de un personaje para modificar estas cantidades; tus valores se comparten entre todos los personajes.",
+"Existing Vambraces honing":"Honing anterior de los brazales",
+"New gear":"Equipo nuevo",
+"Honing":"Mejora de equipo",
+"Target Max reached":"Objetivo máximo alcanzado",
+"Saved gear changes":"Cambios guardados del equipo",
+"Refining":"Refinamiento",
+"No data":"Sin datos",
+"Please retry":"Vuelve a intentarlo",
+"Last sync":"Última sincronización",
+"Synced roster":"Personajes sincronizados",
+"Select":"Seleccionar",
+"Apply to roster":"Aplicar a los personajes",
+"Confirm selection":"Confirmar selección",
+"Total gear":"Equipo total",
+"Loadout":"Configuración de equipo",
+"Saved plan":"Plan guardado",
+"Change to English":"Cambiar a inglés",
+"Change to Spanish":"Cambiar a español",
+"Edit gear":"Editar equipo",
+"New gear level":"Nuevo nivel de equipo"
+});
 const exact=s=>Object.prototype.hasOwnProperty.call(D,s)?D[s]:null;
 const rules=[
  [/^(\d+) slots$/,m=>m[1]+" espacios"],
@@ -511,6 +540,14 @@ rules.unshift(
  [/^No higher target is available\.$/,()=>"No hay objetivos superiores disponibles."],
  [/^([+-]?[\d.,]+) extra successful honing levels?$/,m=>m[1]+" niveles adicionales de honing exitosos"],
  [/^([+-]?[\d.,]+) converted ilvl$/,m=>m[1]+" de ilvl convertido"]
+);
+rules.unshift(
+ [/^(Original gear|Assumed source): (Weapon|Helmet|Shoulders|Chestpiece|Pants|Gloves) \(\+(\d+)\)$/,m=>translate(m[1])+": "+translate(m[2])+" (+"+m[3]+")"],
+ [/^Target Max reached$/,()=>"Objetivo máximo alcanzado"],
+ [/^Target (\d+)$/,m=>"Objetivo "+m[1]],
+ [/^Select a character to view (.+)$/,m=>"Selecciona un personaje para ver "+m[1]],
+ [/^Max supported \((\d+)\)$/,m=>"Máximo admitido ("+m[1]+")"],
+ [/^Tier (\d+) · (.+) · Refine (\d+)$/,m=>"Nivel "+m[1]+" · "+translate(m[2])+" · Refinamiento "+m[3]]
 );
 function translate(value){
  const s=String(value??"");if(!s.trim())return s;
