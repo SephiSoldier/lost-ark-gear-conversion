@@ -1,0 +1,49 @@
+name: Prepare official Lost Ark fan-site art
+on:
+  push:
+    branches: [main]
+    paths:
+      - theme-art-sources.txt
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Resize and optimize licensed game community artwork
+        run: |
+          python -m pip install "Pillow>=11,<13"
+          python - <<'PY'
+          from PIL import Image, ImageOps
+          from io import BytesIO
+          from pathlib import Path
+          import urllib.request
+          images=[
+              ('https://images.ctfassets.net/umhrp0op95v1/55EZFxtQuHFtj0LlRAg5Nu/73f1263556f1cee7ab2105ac215f3d7e/LA_WintersWrath_Image_1265x720.jpg','theme-hero.webp',1265,75),
+              ('https://images.ctfassets.net/umhrp0op95v1/6EljaXuLaYZEAtEWbR1xWl/7dc3012d15ec1efbc8159b9abd339c72/LA_Shadow_Raid_Serca_Raid_02_1920x1080_CT-000026306.jpg','theme-background.webp',1600,66),
+          ]
+          for url,filename,width,quality in images:
+              req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0 (compatible; LostArkFanPlanner/1.0)'})
+              with urllib.request.urlopen(req,timeout=30) as response:
+                  data=response.read(12*1024*1024)
+                  assert len(data)<12*1024*1024
+              picture=Image.open(BytesIO(data)).convert('RGB')
+              picture.thumbnail((width,1200),Image.Resampling.LANCZOS)
+              picture.save(filename,'WEBP',quality=quality,method=6)
+              assert Path(filename).stat().st_size<1200000
+              print(filename,picture.size,Path(filename).stat().st_size)
+          PY
+      - name: Commit local optimized assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add theme-hero.webp theme-background.webp
+          if ! git diff --cached --quiet; then
+            git commit -m "Add optimized official Lost Ark fan-site visuals"
+            git push
+          fi
