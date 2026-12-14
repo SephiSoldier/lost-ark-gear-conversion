@@ -42,6 +42,19 @@ async function run(){
    assert.match(await page.locator(".part2-original-body p").textContent(),/Introduce el nivel de objeto real/);
    await page.locator("#part2-tab-materials").click();
    assert.match(await page.locator("#part2-materials-view h2").textContent(),/inventario disponible/);
+   if(viewport.width===1440){
+     const left=await page.evaluate(()=>{
+       const root=document.querySelector("main");const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+       const texts=[];let n;
+       while(n=walker.nextNode()){
+         if(n.parentElement?.closest("script,style,pre,code,textarea"))continue;
+         const t=n.nodeValue.trim();if(t.length<3||t.length>400)continue;
+         if(/\b(the|and|your|after|before|from|this|with|saved|gear|current|recommended|upgrades?|characters?|conversion|honing|level|levels|available|selected|supported|source|no more|original|material|report|share|target|choose|import|estimate|progress|roster|planning)\b/i.test(t))texts.push(t);
+       }
+       return [...new Set(texts)].slice(0,160);
+     });
+     console.log("Spanish remaining English text audit: "+JSON.stringify(left));
+   }
    // The explicit language choice is reversible and survives reload.
    await page.locator("#part2-language").selectOption("en");
    assert.equal(await page.locator("#part2-tab-planning").textContent(),"Upgrade Planner");
