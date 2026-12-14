@@ -17,6 +17,10 @@ async function run(){
    await page.goto(ORIGIN,{waitUntil:"load"});
    assert.equal(await page.locator("#part2-language").inputValue(),"es");
    assert.equal(await page.locator("#roster-section h2").textContent(),"Elige personaje y planifica mejoras");
+   const versionNotes=await page.locator("#part2-release-status .part2-version-content li").allTextContents();
+   assert.equal(versionNotes.length,4,"All four release notes should be visible in the localized release panel");
+   assert.equal(versionNotes[2],"Orígenes confirmados de accesorios y precauciones para la conversión Sidereal");
+   assert.ok(versionNotes.every(x=>!x.includes("unconfirmed accessory mapping")),"Old English release note must not appear");
    // The three screenshot examples must be translated, including dynamically generated parts.
    await page.locator("#part2-tab-planning").click();
    await page.locator("#roster > .character-card:not([hidden]) .what-if-lab > summary").click();
