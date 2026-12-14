@@ -74,9 +74,10 @@
   <circle cx="994" cy="114" r="5" fill="#8fe0aa"/>
   <text x="1007" y="119" font-family="DejaVu Sans, sans-serif" font-size="12" font-weight="800" fill="#bcf0d0">SYNCED</text>
   <text x="735" y="191" font-family="DejaVu Sans, sans-serif" font-size="12.5" font-weight="700" fill="#9ebad9" letter-spacing="1">ESTIMATED CONVERTED ILVL</text>
-  <text x="733" y="239" font-family="DejaVu Sans, sans-serif" font-size="44" font-weight="850" fill="#f3f6fe">1790.00</text>
-  <path d="M916 223H952M943 214L953 223L943 232" fill="none" stroke="#eac082" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="966" y="239" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="850" fill="#f1cd96">1810</text>
+  <text x="733" y="239" font-family="DejaVu Sans, sans-serif" font-size="40" font-weight="850" fill="#f3f6fe">1790.00</text>
+  <!-- Keep a clear 16px+ gap on both sides of the arrow at 1200×630. -->
+  <path d="M933 224H959M949 214L959 224L949 234" fill="none" stroke="#eac082" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="977" y="239" font-family="DejaVu Sans, sans-serif" font-size="36" font-weight="850" fill="#f1cd96">1810</text>
   <rect x="736" y="267" width="356" height="13" rx="6.5" fill="#0d1d30"/>
   <rect x="736" y="267" width="249" height="13" rx="6.5" fill="url(#progress)"/>
   <circle cx="985" cy="273.5" r="9" fill="#f5d399" stroke="#f8e6c6" stroke-width="2"/>
