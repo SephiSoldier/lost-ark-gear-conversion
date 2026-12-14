@@ -186,10 +186,15 @@ const STRINGS={
 };
 Object.assign(STRINGS,window.GearPlannerSpanish?.translations||{});
 function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1")||"en";}catch{return "en";}}
-let locale=localeInitial()==="es"?"es":"en";const origins=new WeakMap();
+const supportedLocales=new Set(["en","es","fr","de","pl"]);
+let locale=supportedLocales.has(localeInitial())?localeInitial():"en";const origins=new WeakMap();
 const englishLookup=new Map(Object.entries(STRINGS).map(([en,es])=>[es,en]));
-const englishSource=s=>englishLookup.get(s)||window.GearPlannerSpanish?.english?.(s)||s;
-function T(s){if(locale!=="es")return s;return Object.prototype.hasOwnProperty.call(STRINGS,s)?STRINGS[s]:(window.GearPlannerSpanish?.translate?.(s)||s);}
+const englishSource=s=>englishLookup.get(s)||window.GearPlannerSpanish?.english?.(s)||window.GearPlannerAdditionalLanguages?.english?.(locale,s)||s;
+function T(s){
+ if(locale==="en")return s;
+ if(locale==="es")return Object.prototype.hasOwnProperty.call(STRINGS,s)?STRINGS[s]:(window.GearPlannerSpanish?.translate?.(s)||s);
+ return window.GearPlannerAdditionalLanguages?.translate?.(locale,s)||s;
+}
 window.GearPlannerI18n=Object.freeze({translate:s=>T(String(s)),locale:()=>locale});
 // Dialog text is generated outside the DOM observer: translate it at the moment it appears.
 const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window),nativePrompt=window.prompt.bind(window);
@@ -241,7 +246,7 @@ tabs.addEventListener("keydown",function(e){
 const langWrap=el("label","part2-language");
 const globe=el("span","","🌐");globe.setAttribute("aria-hidden","true");langWrap.append(globe);
 const lang=el("select");lang.id="part2-language";lang.setAttribute("aria-label","Language / Idioma");
-lang.append(new Option("English","en"),new Option("Español","es"));lang.value=locale;
+lang.append(new Option("English","en"),new Option("Español","es"),new Option("Français","fr"),new Option("Deutsch","de"),new Option("Polski","pl"));lang.value=locale;
 lang.onchange=function(){setLanguage(lang.value);};langWrap.append(lang);
 nav.append(tabs,langWrap);importPanel.before(nav);
 
@@ -436,12 +441,12 @@ function setView(id,scroll){
  if(scroll)nav.scrollIntoView({block:"start",behavior:"smooth"});
 }
 function setLanguage(value){
- locale=value==="es"?"es":"en";document.documentElement.lang=locale;
- document.title=locale==="es"?"Lost Ark · Calculadora de conversión de equipo":"Lost Ark Gear Conversion Planner";
+ locale=supportedLocales.has(value)?value:"en";document.documentElement.lang=locale;
+ document.title=locale==="en"?"Lost Ark Gear Conversion Planner":locale==="es"?"Lost Ark · Calculadora de conversión de equipo":window.GearPlannerAdditionalLanguages?.titles?.[locale]||"Lost Ark Gear Conversion Planner";
  try{localStorage.setItem("gearPlannerLanguageV1",locale);}catch{}
  lang.value=locale;
  for(const [id,text] of views)tabButtons[id].textContent=T(text);
- localize(main);
+ localize(document.body);
  renderPriority();renderConversion();renderMaterials();
 }
 const obs=new MutationObserver(function(records){
@@ -454,7 +459,7 @@ const obs=new MutationObserver(function(records){
  }
  if(rosterChanged&&main.dataset.part2View==="planning")renderPriority();
 });
-obs.observe(main,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]});
+obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]});
 window.addEventListener("storage",function(e){
  if(["gearPlanner","gearPlannerInventoryV1",originalKey].includes(e.key)){
   if(main.dataset.part2View==="planning")renderPriority();
