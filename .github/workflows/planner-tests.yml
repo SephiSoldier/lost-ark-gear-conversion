@@ -39,3 +39,4 @@ jobs:
           node tests/browser-smoke.cjs
           node tests/bible-sync-smoke.cjs
           node tests/part2-browser.cjs
+          node tests/i18n-browser.cjs
