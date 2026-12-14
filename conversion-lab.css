@@ -66,7 +66,7 @@
 #roster .what-if-guidance{font-size:12px;line-height:1.55;padding:11px 12px;margin:9px 0 15px;border:1px solid #617090;border-radius:10px;background:#21334e;color:#d7e7fc}
 #roster .what-if-conversion-grid .conversion-slot-group{background:#172a40}
 #roster .what-if-conversion-grid .conversion-slot{background:#1b334d}
-#roster[data-view="compact"] .conversion-lab .conversion-slot-panels,#roster[data-view="compact"] .conversion-lab .conversion-disclaimer{display:none}
+.character-card[data-view="compact"] .conversion-lab .conversion-slot-panels,.character-card[data-view="compact"] .conversion-lab .conversion-disclaimer{display:none}
 @media(min-width:950px){#roster .conversion-slot-panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:750px){
   #roster .conversion-lab{padding:14px}
