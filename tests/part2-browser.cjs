@@ -19,7 +19,13 @@ async function run(){
    assert.equal(await page.locator("#part2-language").inputValue(),"en","English is the default even when the browser locale is Spanish");
    assert.equal(await page.evaluate(()=>document.documentElement.lang),"en");
    assert.equal(await page.locator("#part2-tab-roster").textContent(),"My Roster");
-   assert.equal(await page.locator("#part2-view-tabs [role=tab]").count(),4);
+   assert.equal(await page.locator("#part2-view-tabs [role=tab]").count(),5);
+   assert.match(await page.locator("#part2-release-status").textContent(),/2.4.0/);
+   await page.locator("#part2-tab-dashboard").click();
+   assert.equal(await page.locator("#part2-dashboard-view").isVisible(),true);
+   assert.equal(await page.locator(".part2-dashboard-metric").count(),4);
+   assert.equal(await page.locator(".part2-dashboard-row").count(),2);
+   await page.locator("#part2-tab-roster").click();
    assert.equal(await page.locator("#import-section").isVisible(),true);
    assert.equal(await page.locator("#roster > .character-card").count(),2);
    await page.locator("#part2-tab-planning").click();
@@ -32,6 +38,9 @@ async function run(){
    assert.equal(await page.locator("#roster-section").isVisible(),false);
    assert.equal(await page.locator(".part2-slot").count(),16);
    assert.match(await page.locator(".part2-slot").filter({hasText:"Belt"}).textContent(),/starts honing from scratch/);
+   assert.match(await page.locator(".part2-slot").filter({hasText:"Necklace"}).textContent(),/Source not confirmed/);
+   assert.match(await page.locator(".part2-slot").filter({hasText:"Necklace"}).textContent(),/Not calculated/);
+   assert.match(await page.locator(".part2-slot").filter({hasText:"Halidom"}).textContent(),/Confirmed source/);
    await page.locator(".part2-original-details > summary").click();
    await page.locator(".part2-source-grid input").first().fill("1775");
    await page.locator(".part2-source-grid input").first().press("Tab");
