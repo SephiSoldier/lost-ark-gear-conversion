@@ -184,15 +184,22 @@ const STRINGS={
 "What if?":"¿Y si...?",
 "Actual item level":"Nivel de objeto real"
 };
+Object.assign(STRINGS,window.GearPlannerSpanish?.translations||{});
 function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1")||"en";}catch{return "en";}}
 let locale=localeInitial()==="es"?"es":"en";const origins=new WeakMap();
-function T(s){return locale==="es"?(STRINGS[s]||s):s;}
+const englishSource=s=>window.GearPlannerSpanish?.english?.(s)||s;
+function T(s){return locale==="es"?(window.GearPlannerSpanish?.translate?.(s)||STRINGS[s]||s):s;}
+// Dialog text is generated outside the DOM observer: translate it at the moment it appears.
+const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window),nativePrompt=window.prompt.bind(window);
+window.confirm=(message)=>nativeConfirm(T(String(message)));
+window.alert=(message)=>nativeAlert(T(String(message)));
+window.prompt=(message,defaultText)=>nativePrompt(T(String(message)),defaultText);
 function translateNode(node){
  if(!node||node.nodeType!==3||!node.parentElement||node.parentElement.closest("script,style,pre,code,textarea"))return;
  const val=node.nodeValue,trimmed=val.trim();if(!trimmed)return;
  let state=origins.get(node);
- if(!state||val!==state.en&&val!==state.last){state={en:val,last:val};origins.set(node,state);}
- const base=state.en.trim();const replacement=locale==="es"?(STRINGS[base]||base):base;
+ if(!state||val!==state.en&&val!==state.last){state={en:englishSource(val),last:val};origins.set(node,state);}
+ const base=state.en.trim();const replacement=T(base);
  const next=state.en.replace(base,replacement);
  if(val!==next){state.last=next;node.nodeValue=next;}else state.last=val;
 }
@@ -203,8 +210,8 @@ function localize(root){
  for(const attr of ["placeholder","aria-label","title"]){
   const current=root.getAttribute(attr);if(!current)continue;
   const key="data-part2-original-"+attr;let en=root.getAttribute(key);
-  if(!en||current!==en&&current!==(STRINGS[en]||en)){en=current;root.setAttribute(key,en);}
-  const next=locale==="es"?(STRINGS[en]||en):en;if(current!==next)root.setAttribute(attr,next);
+  if(!en||current!==en&&current!==T(en)){en=englishSource(current);root.setAttribute(key,en);}
+  const next=T(en);if(current!==next)root.setAttribute(attr,next);
  }
  for(const child of root.childNodes)localize(child);
 }
@@ -439,11 +446,12 @@ const obs=new MutationObserver(function(records){
  for(const record of records){
   if(rosterPanel.contains(record.target))rosterChanged=true;
   if(record.type==="characterData")localize(record.target);
+  if(record.type==="attributes")localize(record.target);
   for(const node of record.addedNodes)localize(node);
  }
  if(rosterChanged&&main.dataset.part2View==="planning")renderPriority();
 });
-obs.observe(main,{subtree:true,childList:true,characterData:true});
+obs.observe(main,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]});
 window.addEventListener("storage",function(e){
  if(["gearPlanner","gearPlannerInventoryV1",originalKey].includes(e.key)){
   if(main.dataset.part2View==="planning")renderPriority();
