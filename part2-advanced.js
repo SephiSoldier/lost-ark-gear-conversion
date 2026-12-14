@@ -75,6 +75,7 @@ function renderDashboard(host,T,roster,api){
  }
  select.onchange=redraw;redraw();host.append(trend);
  host.append(e("p","part2-caveat",T("Charts use locally stored snapshots of successful honing estimates. They do not prove future gear strength or material costs.")));
+ window.GearPlannerVisual?.decorateDashboard(host,data,T);
 }
 const metadata=()=>window.Part2Official?.metadata||{};
 function createVersionInfo(T){
