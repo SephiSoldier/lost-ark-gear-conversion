@@ -2,7 +2,7 @@
  * Only same-origin GET assets are cached. Never cache OAuth callbacks, API
  * responses, authorization credentials, or non-GET traffic. */
 "use strict";
-const CACHE="gear-planner-offline-v20261214-5";
+const CACHE="gear-planner-offline-v20261214-6";
 const PREFIX="gear-planner-offline-";
 const CORE=[
  "/","/index.html","/manifest.webmanifest",
@@ -15,8 +15,7 @@ const CORE=[
  "/conversion-lab.css?v=20261214-2",
  "/planner-utilities.css?v=20261214-1",
  "/quality-of-life.css?v=20261214-1",
- "/lost-ark-theme.css?v=20261214-1",
- "/part2-experience.css?v=20261214-1",
+ "/lost-ark-theme.css?v=20261214-2",
  "/theme-hero.webp","/theme-background.webp",
  "/bible-connection.js?v=20261210-2",
  "/roster-backup.js?v=20261210-1",
