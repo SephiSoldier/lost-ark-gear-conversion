@@ -388,3 +388,49 @@ input:focus,select:focus,textarea:focus{border-color:#e0bb81}
 .part2-material-actions{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:720px){#part2-view-tabs{position:relative;top:auto;flex-wrap:wrap;padding:9px;gap:7px}#part2-view-tabs .part2-tab-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#part2-view-tabs .part2-tab{font-size:.86rem;padding:10px 6px;text-align:center}#part2-view-tabs .part2-language{width:100%;justify-content:flex-end}.part2-priority-row{align-items:flex-start}.part2-priority-name{min-width:calc(100% - 46px)}.part2-priority-metrics{flex-basis:100%}.part2-open{width:100%}main[data-part2-view="conversion"] #mobile-planner-nav,main[data-part2-view="materials"] #mobile-planner-nav{display:none!important}}
 @media(prefers-reduced-motion:reduce){#part2-view-tabs *{scroll-behavior:auto!important}}
+
+
+/* v2.4 analytics and change log */
+#part2-dashboard-view{
+ margin:18px 0;padding:clamp(16px,2.4vw,27px);border:1px solid #7d6546;border-radius:18px;
+ background:linear-gradient(165deg,rgba(26,35,49,.97),rgba(12,19,30,.97));box-shadow:0 16px 38px #0005;
+}
+#part2-dashboard-view[hidden]{display:none!important}
+#part2-dashboard-view .part2-panel-heading h2{color:#f6e2ba}
+.part2-dashboard-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.part2-dashboard-metric{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border:1px solid #7a6340;border-radius:12px;background:#1a293b}
+.part2-dashboard-metric small{color:#d8cab3;line-height:1.4}
+.part2-dashboard-metric strong{color:#f0d39d;font-size:clamp(1.25rem,2.5vw,1.8rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.part2-dashboard-section{margin-top:19px;border:1px solid #554f43;border-radius:14px;padding:clamp(12px,2vw,20px);background:#101b2c}
+.part2-dashboard-section h3{margin:0 0 16px;color:#edcc96;font-family:Georgia,"Times New Roman",serif}
+.part2-dashboard-rows{display:grid;gap:13px}
+.part2-dashboard-row{padding:10px 0;border-bottom:1px solid #3b4b55}
+.part2-dashboard-row:last-child{border-bottom:0}
+.part2-dashboard-row-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.part2-dashboard-row-head strong{color:#f6e8ca;overflow-wrap:anywhere}
+.part2-dashboard-row-head span{font-variant-numeric:tabular-nums;color:#cbbda6}
+.part2-progress-track{height:13px;border:1px solid #6c5a43;border-radius:999px;background:#141d2a;overflow:hidden}
+.part2-progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#9d7544,#e8cb86);transition:width .25s ease}
+.part2-muted{color:#c6c1b7;font-size:.88rem;margin-top:8px}
+.part2-chart-select{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px;color:#e8d8ba}
+.part2-chart-select select{min-width:175px}
+.part2-chart-wrap{max-width:100%;overflow:hidden}
+.part2-chart-wrap svg{display:block;width:100%;height:auto;max-height:230px}
+.part2-chart-caption{font-size:.86rem;color:#c6c1b7}
+.part2-version-info{margin:12px 0 16px;border:1px solid #86714e;border-radius:12px;background:rgba(13,22,32,.95);color:#e8e1d3}
+.part2-version-summary{cursor:pointer;min-height:44px;padding:12px 16px;color:#ebd5b5}
+.part2-version-summary strong{margin-right:12px}
+.part2-version-pill{font-size:.79rem;display:inline-block;border:1px solid #987a4c;border-radius:999px;padding:4px 8px;color:#edc58b}
+.part2-version-content{padding:0 16px 14px;line-height:1.6}
+.part2-version-content ul{padding-inline-start:24px}
+.part2-version-content h4{margin:14px 0 6px;color:#f1d8ae}
+.part2-version-content a{color:#ffdc91;text-decoration:underline}
+.part2-source-hint{grid-column:1/-1;color:#dbcbaf;line-height:1.5;margin:6px 0}
+@media(max-width:900px){.part2-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.part2-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .part2-dashboard-metric{padding:12px}.part2-version-summary strong,.part2-version-pill{display:block;margin:4px 0}
+ #part2-view-tabs .part2-tab-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #part2-view-tabs .part2-tab{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+ #part2-view-tabs .part2-tab:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.part2-progress-fill{transition:none}}
