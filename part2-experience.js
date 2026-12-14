@@ -189,7 +189,7 @@ function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1"
 let locale=localeInitial()==="es"?"es":"en";const origins=new WeakMap();
 const englishLookup=new Map(Object.entries(STRINGS).map(([en,es])=>[es,en]));
 const englishSource=s=>englishLookup.get(s)||window.GearPlannerSpanish?.english?.(s)||s;
-function T(s){return locale==="es"?(window.GearPlannerSpanish?.translate?.(s)||STRINGS[s]||s):s;}
+function T(s){if(locale!=="es")return s;return Object.prototype.hasOwnProperty.call(STRINGS,s)?STRINGS[s]:(window.GearPlannerSpanish?.translate?.(s)||s);}
 // Dialog text is generated outside the DOM observer: translate it at the moment it appears.
 const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window),nativePrompt=window.prompt.bind(window);
 window.confirm=(message)=>nativeConfirm(T(String(message)));
