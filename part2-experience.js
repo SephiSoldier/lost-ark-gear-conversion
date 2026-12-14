@@ -1,0 +1,389 @@
+/* Part 2 views and insights. Local-only; does not change saved roster or OAuth state.
+   Official rule source: https://www.playlostark.com/en-us/news/articles/part-2-changes-gear-growth-systems */
+(function(){
+"use strict";
+const CV=[1750,1755,1760,1765,1770,1785,1790,1795,1800,1810,1815];
+const SOURCES=["Weapon","Helmet","Shoulders","Chestpiece","Pants","Gloves"];
+const GEAR=[
+["weapon","Weapon","Weapons",0,"carry"],["vambraces","Vambraces","Weapons",0,"vambraces"],
+["helm","Helm","Armor",1,"carry"],["pauldrons","Pauldrons","Armor",2,"carry"],
+["chestpiece","Chestpiece","Armor",3,"carry"],["pants","Pants","Armor",4,"carry"],["gloves","Gloves","Armor",5,"carry"],
+["belt","Belt","Armor",0,"belt"],["halidom","Halidom","Artifacts",0,"separate"],["sigil","Sigil","Artifacts",0,"separate"],
+["necklace","Necklace","Accessories",1,"separate"],["earring1","Earring I","Accessories",2,"separate"],
+["earring2","Earring II","Accessories",3,"separate"],["ring1","Ring I","Accessories",4,"separate"],
+["ring2","Ring II","Accessories",5,"separate"],["bracelet","Bracelet","Accessories",0,"separate"]
+].map(function(a){return {id:a[0],name:a[1],group:a[2],source:a[3],rule:a[4]};});
+function valid(a){return Array.isArray(a)&&a.length===6&&a.every(function(n){return Number.isInteger(n)&&n>=15&&n<=25;});}
+function average(a){return valid(a)?a.reduce(function(t,n,i){return t+CV[n-15]*(i===0?6:2);},0)/16:null;}
+function targetFor(c){
+ const v=average(c.levels);if(v===null)return null;
+ const first=Math.floor((v+1e-8)/5)*5+5;if(first>1815)return null;
+ const w=Number(c.targetMode);
+ return c.targetMode!==undefined&&c.targetMode!=="auto"&&Number.isInteger(w)&&w>first&&w<=1815&&w%5===0?w:first;
+}
+function minimumUpgrades(a,target){
+ if(!valid(a)||target===null)return null;
+ let states=new Map([[0,0]]);
+ for(let i=0;i<6;i++){
+  const next=new Map(),weight=i===0?6:2;
+  for(const [sum,cost] of states)for(let n=a[i];n<=25;n++){
+   const ns=sum+CV[n-15]*weight,nc=cost+n-a[i];
+   if(!next.has(ns)||nc<next.get(ns))next.set(ns,nc);
+  }
+  states=next;
+ }
+ let best=Infinity;
+ for(const [sum,cost] of states)if(sum>=target*16-1e-7&&cost<best)best=cost;
+ return Number.isFinite(best)?best:null;
+}
+function priorities(roster){
+ if(!Array.isArray(roster))return [];
+ return roster.filter(function(c){return c&&valid(c.levels);}).map(function(c){
+  const ilvl=average(c.levels),target=targetFor(c);
+  return {name:String(c.name||"Character"),classId:c.classId||"",favorite:c.favorite===true,ilvl:ilvl,
+   target:target,gap:target===null?0:Math.max(0,target-ilvl),steps:target===null?0:minimumUpgrades(c.levels,target)};
+ });
+}
+const BANDS=[
+[1675,"Uncommon",0],[1680,"Uncommon",1],[1685,"Uncommon",2],[1690,"Uncommon",3],[1695,"Uncommon",4],
+[1700,"Rare",0],[1705,"Rare",1],[1710,"Rare",2],[1715,"Rare",3],[1720,"Rare",4],
+[1725,"Epic",0],[1730,"Epic",1],[1735,"Epic",2],[1740,"Epic",3],[1745,"Epic",4],
+[1750,"Legendary",0],[1755,"Legendary",1],[1760,"Legendary",2],[1765,"Legendary",3],[1770,"Legendary",4],
+[1775,"Relic",2,1785],[1780,"Relic",3,1790],[1785,"Relic",4,1795],
+[1790,"Ancient",0,1800],[1795,"Ancient",2,1810],[1800,"Ancient",3,1815]
+];
+function officialConversion(oldIlvl){
+ if(!Number.isFinite(oldIlvl)||oldIlvl<=1600||oldIlvl>1800)return null;
+ const row=BANDS.find(function(b){return oldIlvl<=b[0];});
+ return row?{tier:4,grade:row[1],refine:row[2],ilvl:row[3]||row[0]}:null;
+}
+window.Part2Insights=Object.freeze({slots:GEAR,average:average,targetFor:targetFor,minimumUpgrades:minimumUpgrades,priorities:priorities,officialConversion:officialConversion});
+if(typeof document==="undefined")return;
+const $=function(s){return document.querySelector(s);};
+const el=function(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
+const STRINGS={
+"My Roster":"Mis personajes","Gear Conversion":"Conversión de equipo","Upgrade Planner":"Planificador de mejoras","Materials":"Materiales",
+"Priority board":"Panel de prioridades","Choose your next upgrade target":"Elige el siguiente objetivo de mejora",
+"Results use provisional conversion ilvls. Sorting by upgrades counts successful honing levels, not gold costs.":"Los resultados usan ilvl provisionales. La clasificación cuenta niveles exitosos de honing, no costes de oro.",
+"Fewest upgrades":"Menos mejoras","Smallest ilvl gap":"Menor distancia al objetivo","Highest ilvl":"Ilvl más alto",
+"Character":"Personaje","Estimated ilvl":"Ilvl estimado","Target":"Objetivo","Missing ilvl":"Ilvl pendiente","Successful levels":"Niveles exitosos",
+"No characters yet. Import or create one in My Roster.":"Todavía no hay personajes. Importa o crea uno en Mis personajes.",
+"Reached current estimate cap":"Límite estimado alcanzado","Open planner":"Abrir planificador",
+"16-slot conversion details":"Detalles de conversión de las 16 piezas",
+"Inspect gear origins, prior honing, special rules and provisional estimates without changing your character.":"Consulta el origen, honing anterior, reglas especiales y estimaciones sin modificar tu personaje.",
+"Select character":"Seleccionar personaje","Official mapping":"Correspondencia oficial","Provisional ilvl":"Ilvl provisional",
+"Original gear":"Equipo original","Previous honing":"Honing anterior","New slot honing":"Honing del nuevo espacio",
+"New gear ilvl":"Ilvl del nuevo equipo","Refine level":"Nivel de refinamiento","Grade":"Grado",
+"Not calculated":"Sin calcular","From weapon ilvl":"Del ilvl del arma",
+"From matching armor ilvl":"Del ilvl de la armadura correspondiente",
+"Same-slot honing carries over.":"Se conserva el honing del espacio correspondiente.",
+"Existing Vambraces honing carries over separately; it is not the weapon honing.":"El honing anterior de Vambraces se conserva de forma independiente; no es el del arma.",
+"Belt starts honing from scratch; the weapon's honing level does not transfer.":"El cinturón empieza el honing desde cero; no hereda el honing del arma.",
+"New accessory growth: the old weapon or armor honing is not assigned to this slot.":"Crecimiento del nuevo accesorio: el honing anterior del arma o armadura no se asigna a este espacio.",
+"Not entered":"Sin introducir","Starts fresh":"Empieza de cero","Separate progression":"Progresión independiente",
+"Existing Vambraces honing":"Honing anterior de Vambraces","Unknown":"Desconocido",
+"Existing piece ilvls (optional)":"Ilvl de las piezas originales (opcional)",
+"Enter the actual item level of each current piece to apply the official Tier 4 grade/refine table. Values are stored on this device only.":"Introduce el nivel de objeto real de cada pieza para aplicar la tabla oficial de grado/refinamiento de Tier 4. Los valores se guardan solo en este dispositivo.",
+"Exact grade/refine requires each original item level. Without it, the displayed ilvl is only the existing planner's provisional estimate. Sidereal gear uses separate rules.":"El grado/refinamiento exacto necesita el ilvl de cada pieza original. Sin él solo se muestra la estimación provisional de la calculadora. Las armas Sidereal tienen reglas distintas.",
+"Read official conversion rules":"Leer reglas oficiales de conversión",
+"Your available inventory":"Tu inventario disponible",
+"Quantities entered by you and saved locally. No official Part 2 material costs are assumed.":"Cantidades introducidas por ti y guardadas localmente. No se suponen costes oficiales de materiales de Part 2.",
+"Available":"Disponible","Edit inventory and per-character requirements":"Editar inventario y requisitos por personaje",
+"Open a character's Materials & Inventory tool to edit these amounts; your values are shared across the roster.":"Abre Material needs & inventory de un personaje para editar estos valores. Se comparten entre personajes.",
+"Weapon stones":"Piedras de arma","Armor stones":"Piedras de armadura","Leapstones":"Piedras de salto","Fusion mats":"Materiales de fusión","Shards":"Fragmentos",
+"Import from Lost Ark Bible":"Importar desde Lost Ark Bible","Choose a character & plan upgrades":"Elige personaje y planifica mejoras",
+"Your characters":"Tus personajes","Select a character to see converted ilvl, compare gear and plan upgrades. You can hide the character list for more space.":"Selecciona un personaje para ver el ilvl convertido, comparar equipo y planificar mejoras. Puedes ocultar la lista para ganar espacio.",
+"Connect with Lost Ark Bible":"Conectar con Lost Ark Bible","Check for gear updates":"Buscar actualizaciones de equipo","Disconnect":"Desconectar",
+"+ Add character manually":"+ Añadir personaje manualmente","Hide character list":"Ocultar lista de personajes",
+"Show character list":"Mostrar lista de personajes","Selected character":"Personaje seleccionado","No characters imported":"Sin personajes importados",
+"Search by name...":"Buscar por nombre...","All":"Todos","Needs honing":"Necesita honing","Group by":"Agrupar por","Class":"Clase",
+"Part 2 toolkit · Priority & checklist":"Herramientas de Part 2 · Prioridades y lista",
+"Roster management & backups":"Gestión de personajes y copias de seguridad",
+"Export roster (.json)":"Exportar personajes (.json)","Restore backup (.json)":"Restaurar copia (.json)","Clear roster":"Borrar personajes",
+"Target after conversion:":"Objetivo después de conversión:","Current ilvl (Lost Ark Bible)":"Ilvl actual (Lost Ark Bible)",
+"Estimated converted ilvl":"Ilvl convertido estimado","Your roster starts here":"Tus personajes empiezan aquí",
+"Add manually":"Añadir manualmente","Remove character":"Eliminar personaje",
+"Not imported":"No importado","Edit gear & character":"Editar equipo y personaje",
+"Your 16 converted equipment slots":"Tus 16 espacios de equipo convertidos",
+"What if? · Try gear upgrades":"¿Y si...? · Prueba mejoras de equipo",
+"Test honing changes without editing your saved character.":"Simula mejoras sin modificar tu personaje guardado.",
+"PROJECTED 16-SLOT AVERAGE":"MEDIA PROYECTADA DE LOS 16 ESPACIOS",
+"SELECTED TARGET":"OBJETIVO ELEGIDO",
+"Material needs & inventory":"Materiales necesarios e inventario",
+"How to use":"Cómo se usa","Install app":"Instalar aplicación",
+"Not connected.":"Sin conexión.","Checking connection...":"Comprobando conexión...",
+"Part 2 gear planning tools":"Herramientas de planificación de Part 2",
+"Privacy & connection details":"Privacidad y conexión",
+"About the conversion and assumptions":"Acerca de la conversión y las suposiciones",
+"Official Lost Ark announcement":"Anuncio oficial de Lost Ark",
+"Join our Discord":"Únete a nuestro Discord",
+"Import":"Importar","Characters":"Personajes","Planner":"Planificador","Gear":"Equipo",
+"No remaining target to calculate.":"No queda ningún objetivo por calcular.",
+"Close preview":"Cerrar vista previa"
+};
+function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1")||(String(navigator.language||"en").toLowerCase().startsWith("es")?"es":"en");}catch{return "en";}}
+let locale=localeInitial()==="es"?"es":"en";const origins=new WeakMap();
+function T(s){return locale==="es"?(STRINGS[s]||s):s;}
+function translateNode(node){
+ if(!node||node.nodeType!==3||!node.parentElement||node.parentElement.closest("script,style,pre,code,textarea"))return;
+ const val=node.nodeValue,trimmed=val.trim();if(!trimmed)return;
+ let state=origins.get(node);
+ if(!state||val!==state.en&&val!==state.last){state={en:val,last:val};origins.set(node,state);}
+ const base=state.en.trim();const replacement=locale==="es"?(STRINGS[base]||base):base;
+ const next=state.en.replace(base,replacement);
+ if(val!==next){state.last=next;node.nodeValue=next;}else state.last=val;
+}
+function localize(root){
+ if(!root)return;
+ if(root.nodeType===3){translateNode(root);return;}
+ if(root.nodeType!==1||root.matches("script,style,pre,code,textarea"))return;
+ for(const attr of ["placeholder","aria-label","title"]){
+  const current=root.getAttribute(attr);if(!current)continue;
+  const key="data-part2-original-"+attr;let en=root.getAttribute(key);
+  if(!en||current!==en&&current!==(STRINGS[en]||en)){en=current;root.setAttribute(key,en);}
+  const next=locale==="es"?(STRINGS[en]||en):en;if(current!==next)root.setAttribute(attr,next);
+ }
+ for(const child of root.childNodes)localize(child);
+}
+function getRoster(){try{const a=JSON.parse(localStorage.getItem("gearPlanner")||"[]");return Array.isArray(a)?a:[];}catch{return [];}}
+function fmt(n){return Number.isFinite(n)?n.toFixed(2):"—";}
+const main=$("main"),importPanel=$("#import-section"),rosterPanel=$("#roster-section");
+if(!main||!importPanel||!rosterPanel)return;
+document.documentElement.lang=locale;
+
+const nav=el("nav","part2-view-tabs");nav.id="part2-view-tabs";nav.setAttribute("aria-label","Planner sections");
+const tabs=el("div","part2-tab-list");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Planner sections");
+const views=[["roster","My Roster"],["conversion","Gear Conversion"],["planning","Upgrade Planner"],["materials","Materials"]];
+const tabButtons={};
+for(const [id,title] of views){
+ const b=el("button","part2-tab",T(title));b.type="button";b.id="part2-tab-"+id;
+ b.dataset.view=id;b.setAttribute("role","tab");b.setAttribute("aria-selected","false");b.tabIndex=-1;
+ b.onclick=function(){setView(id,true);};tabButtons[id]=b;tabs.append(b);
+}
+tabs.addEventListener("keydown",function(e){
+ if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+ const index=views.findIndex(function(v){return v[0]===main.dataset.part2View;});
+ const next=e.key==="Home"?0:e.key==="End"?views.length-1:e.key==="ArrowRight"?(index+1)%views.length:(index+views.length-1)%views.length;
+ e.preventDefault();setView(views[next][0],true);tabButtons[views[next][0]].focus();
+});
+const langWrap=el("label","part2-language");
+const globe=el("span","","🌐");globe.setAttribute("aria-hidden","true");langWrap.append(globe);
+const lang=el("select");lang.id="part2-language";lang.setAttribute("aria-label","Language / Idioma");
+lang.append(new Option("English","en"),new Option("Español","es"));lang.value=locale;
+lang.onchange=function(){setLanguage(lang.value);};langWrap.append(lang);
+nav.append(tabs,langWrap);importPanel.before(nav);
+
+const board=el("section","part2-priority-board");board.id="part2-priority";
+board.innerHTML='<div class="part2-panel-heading"><div><p class="part2-kicker">PART 2 · ROSTER</p><h2></h2><p class="part2-description"></p></div></div><div class="part2-board-actions"><label for="part2-priority-sort"></label><select id="part2-priority-sort" aria-label="Sort character priorities"></select></div><div class="part2-priority-list" id="part2-priority-list" aria-live="polite"></div>';
+rosterPanel.before(board);
+const sort=$("#part2-priority-sort");
+sort.add(new Option("Fewest upgrades","fewest"));sort.add(new Option("Smallest ilvl gap","gap"));sort.add(new Option("Highest ilvl","highest"));
+sort.onchange=renderPriority;
+
+const conversion=el("section","part2-view-panel part2-conversion-view");conversion.id="part2-conversion-view";
+const convertHead=el("div","part2-panel-heading");
+const convertHeadText=el("div");
+convertHeadText.append(el("p","part2-kicker","PART 2 · 16 SLOTS"),el("h2","",T("16-slot conversion details")),
+ el("p","",T("Inspect gear origins, prior honing, special rules and provisional estimates without changing your character.")));
+convertHead.append(convertHeadText);conversion.append(convertHead);
+const selectWrap=el("label","part2-select-row");
+selectWrap.append(el("span","",T("Select character")));
+const characterSelect=el("select");characterSelect.id="part2-conversion-character";characterSelect.setAttribute("aria-label","Select character");
+characterSelect.onchange=renderConversion;selectWrap.append(characterSelect);conversion.append(selectWrap);
+const inputs=el("details","part2-original-details");
+inputs.append(el("summary","",T("Existing piece ilvls (optional)")));
+const inputBody=el("div","part2-original-body");
+inputBody.append(el("p","",T("Enter the actual item level of each current piece to apply the official Tier 4 grade/refine table. Values are stored on this device only.")));
+const inputGrid=el("div","part2-source-grid");inputBody.append(inputGrid);
+inputs.append(inputBody);conversion.append(inputs);
+const convertedSummary=el("div","part2-conversion-summary");conversion.append(convertedSummary);
+const gearGroups=el("div","part2-gear-groups");conversion.append(gearGroups);
+conversion.append(el("p","part2-caveat",T("Exact grade/refine requires each original item level. Without it, the displayed ilvl is only the existing planner's provisional estimate. Sidereal gear uses separate rules.")));
+const official=el("a","part2-official-link",T("Read official conversion rules"));
+official.href="https://www.playlostark.com/en-us/news/articles/part-2-changes-gear-growth-systems";
+official.target="_blank";official.rel="noopener noreferrer";conversion.append(official);
+rosterPanel.before(conversion);
+
+const materials=el("section","part2-view-panel part2-material-view");materials.id="part2-materials-view";
+const materialsHead=el("div","part2-panel-heading");
+materialsHead.append(el("p","part2-kicker","PART 2 · INVENTORY"),el("h2","",T("Your available inventory")),
+ el("p","",T("Quantities entered by you and saved locally. No official Part 2 material costs are assumed.")));
+materials.append(materialsHead);
+const materialGrid=el("div","part2-material-grid");materials.append(materialGrid);
+const materialActions=el("div","part2-material-actions");
+const editMaterial=el("button","",T("Edit inventory and per-character requirements"));editMaterial.type="button";
+editMaterial.onclick=function(){setView("planning",true);const first=$("#roster > .character-card:not([hidden]) .materials-planner");if(first){first.open=true;first.scrollIntoView({block:"start",behavior:"smooth"});}};
+materialActions.append(editMaterial);materials.append(materialActions);
+materials.append(el("p","part2-caveat",T("Open a character's Materials & Inventory tool to edit these amounts; your values are shared across the roster.")));
+rosterPanel.before(materials);
+
+function selectedChar(){const roster=getRoster();return roster.find(function(c){return c.name===characterSelect.value;})||roster[0]||null;}
+function sourceKey(c){return String(c.region||"")+":"+String(c.name||"").toLowerCase();}
+const originalKey="gearPlannerOriginalItemLevelsV1";
+function readOriginals(){try{const x=JSON.parse(localStorage.getItem(originalKey)||"{}");return x&&typeof x==="object"&&!Array.isArray(x)?x:{};}catch{return {};}}
+function sourceData(c){return readOriginals()[sourceKey(c)]||{};}
+function setSource(c,key,value){
+ const originals=readOriginals(),item=originals[sourceKey(c)]||{};
+ if(value==="")delete item[key];else item[key]=value;
+ originals[sourceKey(c)]=item;
+ try{localStorage.setItem(originalKey,JSON.stringify(originals));}catch{}
+ renderConversion();
+}
+function renderSourceInputs(c){
+ inputGrid.replaceChildren();if(!c)return;
+ const data=sourceData(c);
+ SOURCES.forEach(function(name,i){
+  const label=el("label","part2-source-field");label.append(el("span","",name+" (ilvl)"));
+  const input=el("input");input.type="number";input.step="0.01";input.min="1600.01";input.max="1800";
+  input.inputMode="decimal";input.placeholder=T("Not entered");input.value=data[i]===undefined?"":data[i];
+  input.setAttribute("aria-label",name+" existing item level");
+  input.onchange=function(){
+   if(input.value===""){setSource(c,String(i),"");return;}
+   const n=Number(input.value);
+   if(!Number.isFinite(n)||n<=1600||n>1800){input.setCustomValidity("Enter an item level above 1600 and up to 1800");input.reportValidity();return;}
+   input.setCustomValidity("");setSource(c,String(i),n);
+  };
+  label.append(input);inputGrid.append(label);
+ });
+ const label=el("label","part2-source-field");label.append(el("span","",T("Existing Vambraces honing")));
+ const input=el("input");input.type="number";input.min="0";input.max="25";input.step="1";
+ input.placeholder=T("Unknown");input.value=data.vambraces===undefined?"":data.vambraces;
+ input.setAttribute("aria-label","Existing Vambraces honing level");
+ input.onchange=function(){
+  if(input.value===""){setSource(c,"vambraces","");return;}
+  const n=Number(input.value);
+  if(!Number.isInteger(n)||n<0||n>25){input.setCustomValidity("Enter an integer from 0 to 25");input.reportValidity();return;}
+  input.setCustomValidity("");setSource(c,"vambraces",n);
+ };
+ label.append(input);inputGrid.append(label);
+}
+function syncCharacterSelect(){
+ const roster=getRoster(),before=characterSelect.value;
+ characterSelect.replaceChildren();
+ for(const c of roster.filter(function(c){return valid(c.levels);}))characterSelect.add(new Option(c.name,c.name));
+ if(before&&Array.from(characterSelect.options).some(function(o){return o.value===before;}))characterSelect.value=before;
+}
+function detailPill(text,css){return el("span","part2-detail-pill "+(css||""),text);}
+function renderConversion(){
+ if(main.dataset.part2View!=="conversion")return;
+ syncCharacterSelect();const c=selectedChar();
+ convertedSummary.replaceChildren();gearGroups.replaceChildren();
+ if(!c||!valid(c.levels)){convertedSummary.append(el("p","",T("No characters yet. Import or create one in My Roster.")));inputGrid.replaceChildren();return;}
+ renderSourceInputs(c);
+ convertedSummary.append(el("strong","",c.name),detailPill(T("Estimated ilvl")+": "+fmt(average(c.levels)),"provisional"));
+ const data=sourceData(c);
+ for(const group of ["Weapons","Armor","Artifacts","Accessories"]){
+  const section=el("div","part2-gear-group");section.append(el("h3","",group));
+  const grid=el("div","part2-gear-grid");
+  for(const slot of GEAR.filter(function(x){return x.group===group;})){
+   const card=el("article","part2-slot");
+   const head=el("div","part2-slot-head");
+   head.append(el("strong","",slot.name),detailPill(T("Official mapping"),"official"));card.append(head);
+   const from=SOURCES[slot.source],level=c.levels[slot.source];
+   const orig=Number(data[String(slot.source)]),mapped=officialConversion(orig);
+   card.append(el("p","part2-from",T("Original gear")+": "+from+" (+"+level+")"));
+   card.append(el("p","part2-from",T("Previous honing")+": "+
+    (slot.rule==="vambraces"?(data.vambraces===undefined?T("Unknown"):"+"+data.vambraces):slot.rule==="belt"?"+"+level:
+    slot.rule==="separate"?T("Separate progression"):"+"+level)));
+   let honing=T("Separate progression"),rule="New accessory growth: the old weapon or armor honing is not assigned to this slot.";
+   if(slot.rule==="carry"){honing="+"+level;rule="Same-slot honing carries over.";}
+   if(slot.rule==="vambraces"){honing=data.vambraces===undefined?T("Unknown"):"+"+data.vambraces;rule="Existing Vambraces honing carries over separately; it is not the weapon honing.";}
+   if(slot.rule==="belt"){honing="+0";rule="Belt starts honing from scratch; the weapon's honing level does not transfer.";}
+   card.append(el("p","",T("New slot honing")+": "+honing));
+   const summary=el("div","part2-level-result");
+   summary.append(el("span","",T("New gear ilvl")));
+   summary.append(el("strong","",mapped?String(mapped.ilvl):fmt(CV[level-15])));
+   summary.append(detailPill(mapped?"Tier "+mapped.tier+" · "+mapped.grade+" · Refine "+mapped.refine:T("Provisional ilvl"),mapped?"official":"provisional"));
+   card.append(summary);card.append(el("small","part2-rule",T(rule)));
+   grid.append(card);
+  }
+  section.append(grid);gearGroups.append(section);
+ }
+ localize(gearGroups);
+}
+function renderPriority(){
+ if(main.dataset.part2View!=="planning")return;
+ board.querySelector("h2").textContent=T("Priority board");
+ board.querySelector(".part2-description").textContent=T("Results use provisional conversion ilvls. Sorting by upgrades counts successful honing levels, not gold costs.");
+ board.querySelector("label").textContent=T("Choose your next upgrade target");
+ for(const option of sort.options){const labels={fewest:"Fewest upgrades",gap:"Smallest ilvl gap",highest:"Highest ilvl"};option.textContent=T(labels[option.value]);}
+ const list=$("#part2-priority-list");list.replaceChildren();
+ const data=priorities(getRoster());
+ const sorter=sort.value;
+ data.sort(function(a,b){
+  if(sorter==="highest")return b.ilvl-a.ilvl||a.name.localeCompare(b.name);
+  if(sorter==="gap")return a.gap-b.gap||a.steps-b.steps||a.name.localeCompare(b.name);
+  return a.steps-b.steps||a.gap-b.gap||a.name.localeCompare(b.name);
+ });
+ if(!data.length){list.append(el("p","",T("No characters yet. Import or create one in My Roster.")));return;}
+ data.forEach(function(c,index){
+  const item=el("article","part2-priority-row");
+  item.append(el("span","part2-rank",String(index+1)),el("strong","part2-priority-name",(c.favorite?"★ ":"")+c.name));
+  const metrics=el("div","part2-priority-metrics");
+  metrics.append(detailPill(T("Estimated ilvl")+": "+fmt(c.ilvl)));
+  if(c.target===null)metrics.append(detailPill(T("Reached current estimate cap"),"official"));
+  else{
+   metrics.append(detailPill(T("Target")+": "+c.target));
+   metrics.append(detailPill(T("Missing ilvl")+": "+fmt(c.gap)));
+   metrics.append(detailPill(T("Successful levels")+": "+c.steps,"official"));
+  }
+  item.append(metrics);
+  const open=el("button","part2-open",T("Open planner"));open.type="button";
+  open.onclick=function(){
+   setView("planning",false);
+   const rows=Array.from(document.querySelectorAll("#roster-switcher .roster-nav-row"));
+   const row=rows.find(function(r){return r.textContent.includes(c.name);});
+   const target=row?.querySelector(".roster-navitem");if(target)target.click();
+   $("#roster-section").scrollIntoView({block:"start",behavior:"smooth"});
+  };
+  item.append(open);list.append(item);
+ });
+}
+function renderMaterials(){
+ if(main.dataset.part2View!=="materials")return;
+ materialGrid.replaceChildren();let inventory={};
+ try{inventory=JSON.parse(localStorage.getItem("gearPlannerInventoryV1")||"{}")||{};}catch{}
+ for(const [key,name] of [["gold","Gold"],["weaponStones","Weapon stones"],["armorStones","Armor stones"],["leaps","Leapstones"],["fusion","Fusion mats"],["shards","Shards"]]){
+  const amount=inventory[key],validAmount=typeof amount==="number"&&Number.isFinite(amount)&&amount>=0;
+  const card=el("div","part2-material-card");
+  card.append(el("small","",T(name)),el("strong","",validAmount?amount.toLocaleString(locale==="es"?"es-ES":"en-US"):T("Not entered")));
+  materialGrid.append(card);
+ }
+}
+function setView(id,scroll){
+ if(!tabButtons[id])id="roster";
+ main.dataset.part2View=id;
+ importPanel.hidden=id!=="roster";
+ rosterPanel.hidden=id!=="roster"&&id!=="planning";
+ board.hidden=id!=="planning";conversion.hidden=id!=="conversion";materials.hidden=id!=="materials";
+ for(const [key,button] of Object.entries(tabButtons)){
+  button.setAttribute("aria-selected",key===id?"true":"false");button.tabIndex=key===id?0:-1;
+ }
+ if(id==="planning")renderPriority();if(id==="conversion")renderConversion();if(id==="materials")renderMaterials();
+ if(scroll)nav.scrollIntoView({block:"start",behavior:"smooth"});
+}
+function setLanguage(value){
+ locale=value==="es"?"es":"en";document.documentElement.lang=locale;
+ try{localStorage.setItem("gearPlannerLanguageV1",locale);}catch{}
+ lang.value=locale;
+ for(const [id,text] of views)tabButtons[id].textContent=T(text);
+ localize(main);
+ renderPriority();renderConversion();renderMaterials();
+}
+const obs=new MutationObserver(function(records){
+ for(const record of records){
+  if(record.type==="characterData")localize(record.target);
+  for(const node of record.addedNodes)localize(node);
+ }
+ if(main.dataset.part2View==="planning")renderPriority();
+});
+obs.observe(rosterPanel,{subtree:true,childList:true,characterData:true});
+window.addEventListener("storage",function(e){
+ if(["gearPlanner","gearPlannerInventoryV1",originalKey].includes(e.key)){
+  if(main.dataset.part2View==="planning")renderPriority();
+  if(main.dataset.part2View==="conversion")renderConversion();
+  if(main.dataset.part2View==="materials")renderMaterials();
+ }
+});
+setView("roster",false);setLanguage(locale);
+})();
