@@ -94,7 +94,7 @@ function decorateCharacter(card,c,ctx){
  stats.append(total);area.append(stats);
  const groups=make("div","conversion-slot-panels");displaySlots(groups,initial,null,ctx.fmt);area.append(groups);
  const info=make("p","conversion-disclaimer");
- info.append(document.createTextNode("Conversion ilvl values are provisional, not verified in-game results. The weapon's new slots share its source ilvl; the Belt begins honing anew. "));
+ info.append(document.createTextNode("Conversion ilvl values are provisional, not verified in-game results. Displayed slot item levels reflect source-gear conversion, not the new slot's actual honing stage; special slot honing rules may apply. "));
  const official=make("a","","Official Part 2 transfer rules");
  official.href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems";
  official.target="_blank";official.rel="noopener noreferrer";info.append(official);area.append(info);
