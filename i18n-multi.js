@@ -382,7 +382,7 @@ function translate(lang,value){
  [/^([+-]?[\d.,]+) ilvl$/,m=>m[1]+" ilvl"],
  [/^([+-]?[\d.,]+) extra successful honing levels?$/,m=>m[1]+" "+p.extra],
  [/^(\d+) total$/,m=>m[1]+" "+(lang==="fr"?"au total":lang==="de"?"insgesamt":"łącznie")],
- [/^Original gear: (.+?) \(\+(\d+)\)$/,m=>p.orig+": "+item(m[1])+" (+"+m[2]+")],
+ [/^Original gear: (.+?) \(\+(\d+)\)$/,m=>p.orig+": "+item(m[1])+" (+"+m[2]+")"],
  [/^([^\n]+) \+(\d+)$/,m=>item(m[1])+" +"+m[2]],
  [/^([^\n]+) \+(\d+) → \+(\d+)$/,m=>item(m[1])+" +"+m[2]+" → +"+m[3]]
  ];
