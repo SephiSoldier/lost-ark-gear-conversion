@@ -28,11 +28,11 @@ jobs:
           from pathlib import Path
           cairosvg.svg2png(
               url="social-preview.svg",
-              write_to="social-preview-v1.png",
+              write_to="social-preview-v2.png",
               output_width=1200,
               output_height=630
           )
-          png = Path("social-preview-v1.png")
+          png = Path("social-preview-v2.png")
           assert png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
           assert png.stat().st_size < 2 * 1024 * 1024
           print("Social preview image:", png.stat().st_size, "bytes")
@@ -41,8 +41,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add social-preview-v1.png
+          git add social-preview-v2.png
           if ! git diff --cached --quiet; then
-            git commit -m "Generate 1200x630 social preview image"
+            git commit -m "Generate corrected-arrow 1200x630 social preview"
             git push
           fi
