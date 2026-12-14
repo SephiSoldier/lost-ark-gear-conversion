@@ -59,6 +59,15 @@ async function run(){
   assert.equal(await page.locator("#connect").isVisible(),false);
   assert.equal(await page.locator("#refresh").isVisible(),true);
   assert.ok(calls.some(s=>s.includes("/api/oauth/rosters")),"Connected session was not automatically refreshed");
+  assert.equal(await page.locator("#sync-changes").isVisible(),true,"Changes should be summarized after automatic Bible sync");
+  assert.match(await page.locator("#sync-change-summary").textContent(),/1 changed character/);
+  assert.match(await page.locator("#sync-change-list").textContent(),/Weapon \+21 → \+22/);
+  await page.locator("#undo-sync").click();
+  const reversed=await page.evaluate(()=>JSON.parse(localStorage.getItem("gearPlanner")));
+  assert.equal(reversed.find(c=>c.name==="Sephisoldier").levels[0],21,"Undo must restore last synced weapon");
+  assert.equal(reversed.find(c=>c.name==="Manual").levels[0],22,"Undo must not modify a different manual character");
+  assert.equal(await page.locator("#sync-changes").isVisible(),false,"Undo should clear the one-step history");
+  assert.equal(await page.locator("#refresh").isVisible(),true,"Undo should not disconnect Lost Ark Bible");
 
   // Optional remembered connection: a new tab recovers the user-authorized read-only token.
   await page.locator("#bible-remember").check();
