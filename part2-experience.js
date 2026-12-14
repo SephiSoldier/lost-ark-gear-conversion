@@ -273,6 +273,7 @@ inputBody.append(el("p","",T("Enter the actual item level of each current piece 
 const inputGrid=el("div","part2-source-grid");inputBody.append(inputGrid);
 inputs.append(inputBody);conversion.append(inputs);
 const convertedSummary=el("div","part2-conversion-summary");conversion.append(convertedSummary);
+const gearMap=el("section","visual-map-panel");gearMap.id="part2-gear-map";conversion.append(gearMap);
 const gearGroups=el("div","part2-gear-groups");conversion.append(gearGroups);
 conversion.append(el("p","part2-caveat",T("Exact grade/refine requires original item levels. Accessory origins are confirmed in the announcement; their own progression differs from weapon honing. Projected averages remain provisional.")));
 const official=el("a","part2-official-link",T("Read official conversion rules"));
@@ -366,9 +367,10 @@ function detailPill(text,css){return el("span","part2-detail-pill "+(css||""),te
 function renderConversion(){
  if(main.dataset.part2View!=="conversion")return;
  syncCharacterSelect();const c=selectedChar();
- convertedSummary.replaceChildren();gearGroups.replaceChildren();
+ convertedSummary.replaceChildren();gearGroups.replaceChildren();gearMap.replaceChildren();
  if(!c||!valid(c.levels)){convertedSummary.append(el("p","",T("No characters yet. Import or create one in My Roster.")));inputGrid.replaceChildren();return;}
  renderSourceInputs(c);
+ window.GearPlannerVisual?.renderGearMap(gearMap,c,T);
  convertedSummary.append(el("strong","",c.name),detailPill(T("Estimated ilvl")+": "+fmt(average(c.levels)),"provisional"));
  const data=sourceData(c),sourceLevels=SOURCES.map((_,i)=>data[i]===undefined?null:Number(data[i]));
  const sidereal=data.sidereal===undefined?null:Number(data.sidereal);
@@ -389,6 +391,7 @@ function renderConversion(){
    const sourceIsSidereal=detail?.sourceType==="sidereal";
    const level=known?c.levels[idx]:null;
    const mapped=known?detail.mapping:null;
+   if(mapped?.grade)card.dataset.visualQuality=String(mapped.grade).toLowerCase();
    const head=el("div","part2-slot-head");
    head.append(el("strong","",T(slot.name)),detailPill(T(known?"Confirmed source":"Source not confirmed"),known?"official":"provisional"));card.append(head);
    const origin=known?(sourceIsSidereal?T("Sidereal weapon")+" ("+detail.itemLevel+" ilvl)":T(SOURCES[idx])+" (+"+level+")"):T("Not specified in official announcement");
