@@ -267,7 +267,7 @@ const inputGrid=el("div","part2-source-grid");inputBody.append(inputGrid);
 inputs.append(inputBody);conversion.append(inputs);
 const convertedSummary=el("div","part2-conversion-summary");conversion.append(convertedSummary);
 const gearGroups=el("div","part2-gear-groups");conversion.append(gearGroups);
-conversion.append(el("p","part2-caveat",T("Exact grade/refine requires each original item level. Without it, the displayed ilvl is only the existing planner's provisional estimate. Sidereal gear uses separate rules.")));
+conversion.append(el("p","part2-caveat",T("Exact grade/refine requires original item levels. Five new accessory origins are not specified by the announcement, so those results are not calculated. Projected averages remain provisional.")));
 const official=el("a","part2-official-link",T("Read official conversion rules"));
 official.href="https://www.playlostark.com/en-us/news/articles/part-2-changes-gear-growth-systems";
 official.target="_blank";official.rel="noopener noreferrer";conversion.append(official);
@@ -302,29 +302,41 @@ function renderSourceInputs(c){
  inputGrid.replaceChildren();if(!c)return;
  const data=sourceData(c);
  SOURCES.forEach(function(name,i){
-  const label=el("label","part2-source-field");label.append(el("span","",name+" (ilvl)"));
-  const input=el("input");input.type="number";input.step="0.01";input.min="1600.01";input.max="1800";
+  const label=el("label","part2-source-field");label.append(el("span","",T(name)+" (ilvl)"));
+  const input=el("input");input.type="number";input.step="0.01";input.min="50.01";input.max="1800";
   input.inputMode="decimal";input.placeholder=T("Not entered");input.value=data[i]===undefined?"":data[i];
-  input.setAttribute("aria-label",name+" existing item level");
+  input.setAttribute("aria-label",T(name+" existing item level"));
   input.onchange=function(){
    if(input.value===""){setSource(c,String(i),"");return;}
    const n=Number(input.value);
-   if(!Number.isFinite(n)||n<=1600||n>1800){input.setCustomValidity("Enter an item level above 1600 and up to 1800");input.reportValidity();return;}
+   if(!Number.isFinite(n)||n<=50||n>1800){input.setCustomValidity(T("Enter a normal item level above 50 and up to 1800."));input.reportValidity();return;}
    input.setCustomValidity("");setSource(c,String(i),n);
   };
   label.append(input);inputGrid.append(label);
  });
- const label=el("label","part2-source-field");label.append(el("span","",T("Existing Vambraces honing")));
- const input=el("input");input.type="number";input.min="0";input.max="25";input.step="1";
- input.placeholder=T("Unknown");input.value=data.vambraces===undefined?"":data.vambraces;
- input.setAttribute("aria-label","Existing Vambraces honing level");
- input.onchange=function(){
-  if(input.value===""){setSource(c,"vambraces","");return;}
-  const n=Number(input.value);
-  if(!Number.isInteger(n)||n<0||n>25){input.setCustomValidity("Enter an integer from 0 to 25");input.reportValidity();return;}
-  input.setCustomValidity("");setSource(c,"vambraces",n);
+ const vampLabel=el("label","part2-source-field");vampLabel.append(el("span","",T("Existing Vambraces honing")));
+ const vamp=el("input");vamp.type="number";vamp.min="0";vamp.max="25";vamp.step="1";
+ vamp.placeholder=T("Unknown");vamp.value=data.vambraces===undefined?"":data.vambraces;
+ vamp.setAttribute("aria-label",T("Existing Vambraces honing level"));
+ vamp.onchange=function(){
+  if(vamp.value===""){setSource(c,"vambraces","");return;}
+  const n=Number(vamp.value);
+  if(!Number.isInteger(n)||n<0||n>25){vamp.setCustomValidity(T("Enter an integer from 0 to 25"));vamp.reportValidity();return;}
+  vamp.setCustomValidity("");setSource(c,"vambraces",n);
  };
- label.append(input);inputGrid.append(label);
+ vampLabel.append(vamp);inputGrid.append(vampLabel);
+ const sidLabel=el("label","part2-source-field");sidLabel.append(el("span","",T("Existing Sidereal weapon ilvl (optional)")));
+ const sid=el("input");sid.type="number";sid.step="0.01";sid.min="50.01";sid.max="9999";
+ sid.inputMode="decimal";sid.placeholder=T("Not entered");sid.value=data.sidereal===undefined?"":data.sidereal;
+ sid.setAttribute("aria-label",T("Existing Sidereal weapon ilvl (optional)"));
+ sid.onchange=function(){
+  if(sid.value===""){setSource(c,"sidereal","");return;}
+  const n=Number(sid.value);
+  if(!Number.isFinite(n)||n<=50||n>9999){sid.setCustomValidity(T("Enter a Sidereal item level greater than 50."));sid.reportValidity();return;}
+  sid.setCustomValidity("");setSource(c,"sidereal",n);
+ };
+ sidLabel.append(sid);inputGrid.append(sidLabel);
+ inputGrid.append(el("p","part2-source-hint",T("For Sidereal weapons, the exact new weapon growth depends on Evolution and Elgic Infusion. This calculator does not guess it.")));
 }
 function syncCharacterSelect(){
  const roster=getRoster(),before=characterSelect.value;
@@ -340,31 +352,48 @@ function renderConversion(){
  if(!c||!valid(c.levels)){convertedSummary.append(el("p","",T("No characters yet. Import or create one in My Roster.")));inputGrid.replaceChildren();return;}
  renderSourceInputs(c);
  convertedSummary.append(el("strong","",c.name),detailPill(T("Estimated ilvl")+": "+fmt(average(c.levels)),"provisional"));
- const data=sourceData(c);
+ const data=sourceData(c),sourceLevels=SOURCES.map((_,i)=>data[i]===undefined?null:Number(data[i]));
+ const sidereal=data.sidereal===undefined?null:Number(data.sidereal);
+ const weapon=window.Part2Official?.selectedWeapon(sourceLevels[0],sidereal);
+ if(weapon?.type==="sidereal"){
+  convertedSummary.append(detailPill(T("Sidereal weapon is the higher-ilvl source"),"official"));
+  convertedSummary.append(el("p","part2-caveat",T("Sidereal replacement depends on Evolution and Elgic Infusion. Exact new weapon item level cannot be inferred from these fields.")));
+ }
  for(const group of ["Weapons","Armor","Artifacts","Accessories"]){
-  const section=el("div","part2-gear-group");section.append(el("h3","",group));
+  const section=el("div","part2-gear-group");section.append(el("h3","",T(group)));
   const grid=el("div","part2-gear-grid");
-  for(const slot of GEAR.filter(function(x){return x.group===group;})){
+  for(const slot of GEAR.filter(x=>x.group===group)){
    const card=el("article","part2-slot");
+   const detail=window.Part2Official?.detail(slot.id,sourceLevels,sidereal);
+   const known=detail?.sourceKnown===true,idx=detail?.sourceIndex;
+   const sourceIsSidereal=detail?.sourceType==="sidereal";
+   const level=known?c.levels[idx]:null;
+   const mapped=known?detail.mapping:null;
    const head=el("div","part2-slot-head");
-   head.append(el("strong","",slot.name),detailPill(T(slot.sourceVerified?"Official mapping":"Planner assumption"),slot.sourceVerified?"official":"provisional"));card.append(head);
-   const from=SOURCES[slot.source],level=c.levels[slot.source];
-   const orig=Number(data[String(slot.source)]),mapped=slot.sourceVerified?officialConversion(orig):null;
-   card.append(el("p","part2-from",T(slot.sourceVerified?"Original gear":"Assumed source")+": "+from+" (+"+level+")"));
-   card.append(el("p","part2-from",T("Previous honing")+": "+
-    (slot.rule==="vambraces"?(data.vambraces===undefined?T("Unknown"):"+"+data.vambraces):slot.rule==="belt"?"+"+level:
-    slot.rule==="separate"?T("Separate progression"):"+"+level)));
-   let honing=T("Separate progression"),rule="New accessory growth: the old weapon or armor honing is not assigned to this slot.";
-   if(slot.rule==="carry"){honing="+"+level;rule="Same-slot honing carries over.";}
+   head.append(el("strong","",T(slot.name)),detailPill(T(known?"Confirmed source":"Source not confirmed"),known?"official":"provisional"));card.append(head);
+   const origin=known?(sourceIsSidereal?T("Sidereal weapon")+" ("+detail.itemLevel+" ilvl)":T(SOURCES[idx])+" (+"+level+")"):T("Not specified in official announcement");
+   card.append(el("p","part2-from",T("Original gear")+": "+origin));
+   const previous=slot.rule==="unconfirmed"?T("Not specified"):
+    slot.rule==="vambraces"?(data.vambraces===undefined?T("Unknown"):"+"+data.vambraces):
+    slot.rule==="separate"?T("Not specified"):sourceIsSidereal?T("See Sidereal rules"):"+"+level;
+   card.append(el("p","part2-from",T("Previous honing")+": "+previous));
+   let honing=T("Not specified"),rule="The official announcement does not specify which original gear maps to this accessory.";
+   if(slot.rule==="carry"){honing=sourceIsSidereal?T("See Sidereal rules"):"+"+level;rule="Same-slot honing carries over.";}
    if(slot.rule==="vambraces"){honing=data.vambraces===undefined?T("Unknown"):"+"+data.vambraces;rule="Existing Vambraces honing carries over separately; it is not the weapon honing.";}
    if(slot.rule==="belt"){honing="+0";rule="Belt starts honing from scratch; the weapon's honing level does not transfer.";}
-   if(!slot.sourceVerified)rule="The official announcement does not specify which armor piece converts into this accessory. Displayed slot level is an estimate.";
+   if(slot.rule==="separate")rule="Official item level source is confirmed, but the new slot's honing level is not specified here.";
+   if(sourceIsSidereal)rule="Sidereal replacement uses separate Evolution and Elgic Infusion rules. Exact converted item level is not calculated.";
    card.append(el("p","",T("New slot honing")+": "+honing));
-   const summary=el("div","part2-level-result");
-   summary.append(el("span","",T("New gear ilvl")));
-   summary.append(el("strong","",mapped?String(mapped.ilvl):fmt(CV[level-15])));
-   summary.append(detailPill(mapped?"Tier "+mapped.tier+" · "+mapped.grade+" · Refine "+mapped.refine:T("Provisional ilvl"),mapped?"official":"provisional"));
-   card.append(summary);card.append(el("small","part2-rule",T(rule)));
+   if(detail?.extraSlotHoningBasis===25){
+    card.append(detailPill(T("Sidereal-derived extra gear uses +25 weapon basis"),"official"));
+   }
+   const result=el("div","part2-level-result");result.append(el("span","",T("New gear ilvl")));
+   const tentative=known&&!sourceIsSidereal?fmt(CV[level-15]):"—";
+   result.append(el("strong","",mapped?String(mapped.ilvl):tentative));
+   let status=mapped?"Tier "+mapped.tier+" · "+T(mapped.grade)+" · "+T("Refine")+" "+mapped.refine:
+    known&&!sourceIsSidereal?T("Provisional ilvl"):T("Not calculated");
+   result.append(detailPill(status,mapped?"official":"provisional"));
+   card.append(result);card.append(el("small","part2-rule",T(rule)));
    grid.append(card);
   }
   section.append(grid);gearGroups.append(section);
