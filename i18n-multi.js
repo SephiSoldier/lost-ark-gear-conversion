@@ -323,7 +323,7 @@ rows.push(
 ["with Lost Ark Bible or add a character manually. Existing local characters remain saved.","à Lost Ark Bible ou ajoutez un personnage manuellement. Les personnages locaux existants restent enregistrés.","mit Lost Ark Bible oder füge einen Charakter manuell hinzu. Lokal gespeicherte Charaktere bleiben erhalten.","z Lost Ark Bible lub dodaj postać ręcznie. Lokalne postacie pozostają zapisane."],
 ["to simulate gear upgrades without saving them, or copy a build link to share your plan.","pour simuler des améliorations sans les enregistrer ou copier un lien de configuration à partager.","um Verbesserungen ohne Speichern zu simulieren oder einen Build-Link zum Teilen zu kopieren.","aby symulować ulepszenia bez zapisywania lub skopiować link do konfiguracji i udostępnić plan."],
 ["Install this page on your home screen for quick access. On iPhone or iPad, use Share → Add to Home Screen. Saved local characters and calculations can work offline after the first visit; Bible syncing still needs internet.","Ajoutez cette page à l'écran d'accueil. Sur iPhone ou iPad, choisissez Partager → Sur l'écran d'accueil. Les personnages et calculs enregistrés peuvent fonctionner hors ligne après la première visite ; la synchronisation avec Bible nécessite Internet.","Füge die Seite zum Startbildschirm hinzu. Auf iPhone oder iPad: Teilen → Zum Home-Bildschirm. Lokal gespeicherte Charaktere und Berechnungen können nach dem ersten Besuch offline genutzt werden; für Bible-Synchronisierung ist Internet nötig.","Dodaj stronę do ekranu głównego. Na iPhonie lub iPadzie użyj Udostępnij → Dodaj do ekranu początkowego. Zapisane postacie i obliczenia działają offline po pierwszej wizycie, ale synchronizacja z Bible wymaga internetu."],
-["Sync your saved characters and equipment with one click. You can also add characters manually below.","Zsynchronizuj vos personnages et votre équipement enregistrés en un clic. Vous pouvez aussi ajouter des personnages manuellement.","Synchronisiere deine gespeicherten Charaktere und Ausrüstung mit einem Klick. Du kannst Charaktere auch manuell hinzufügen.","Synchronizuj zapisane postacie i wyposażenie jednym kliknięciem. Możesz też dodać postacie ręcznie."],
+["Sync your saved characters and equipment with one click. You can also add characters manually below.","Synchronisez vos personnages et votre équipement enregistrés en un clic. Vous pouvez aussi ajouter des personnages manuellement.","Synchronisiere deine gespeicherten Charaktere und Ausrüstung mit einem Klick. Du kannst Charaktere auch manuell hinzufügen.","Synchronizuj zapisane postacie i wyposażenie jednym kliknięciem. Możesz też dodać postacie ręcznie."],
 ["Keep Lost Ark Bible connected on this device","Rester connecté à Lost Ark Bible sur cet appareil","Lost Ark Bible auf diesem Gerät verbunden lassen","Pozostaw Lost Ark Bible połączone na tym urządzeniu"],
 ["Optional. Saves a read-only roster access token in this browser until it expires. Disable it on shared devices.","Facultatif. Enregistre un jeton d'accès en lecture seule dans ce navigateur jusqu'à son expiration. Désactivez cette option sur les appareils partagés.","Optional. Speichert einen schreibgeschützten Zugriffstoken für die Charakterliste in diesem Browser, bis er abläuft. Auf gemeinsam genutzten Geräten deaktivieren.","Opcjonalne. Zapisuje w przeglądarce token dostępu tylko do odczytu do czasu wygaśnięcia. Wyłącz na współdzielonych urządzeniach."],
 ["Undo restores only unchanged characters from that sync. Later manual edits and your favorite stars are kept.","L'annulation restaure uniquement les personnages inchangés depuis la synchronisation. Les modifications manuelles ultérieures et les favoris sont conservés.","Rückgängig stellt nur seit der Synchronisierung unveränderte Charaktere wieder her. Spätere manuelle Änderungen und Favoriten bleiben erhalten.","Cofnięcie przywraca tylko postacie niezmienione od synchronizacji. Późniejsze ręczne zmiany i ulubione postacie zostają zachowane."],
@@ -470,6 +470,24 @@ rows.push(
 ["GLOVES","GANTS","HANDSCHUHE","RĘKAWICE"],
 ["MAX · 1815","MAX · 1815","MAX · 1815","MAKS. · 1815"],
 ["maximum supported (1815)","maximum pris en charge (1815)","unterstütztes Maximum (1815)","obsługiwane maksimum (1815)"]
+);
+
+rows.push(
+["Target Max reached","Objectif maximal atteint","Maximales Ziel erreicht","Osiągnięto maksymalny cel"],
+["Uncommon","Inhabituel","Ungewöhnlich","Niepospolity"],
+["Rare","Rare","Selten","Rzadki"],
+["Epic","Épique","Episch","Epicki"],
+["Legendary","Légendaire","Legendär","Legendarny"],
+["Relic","Relique","Relikt","Reliktowy"],
+["Ancient","Ancien","Uralt","Pradawny"],
+["No upgrade needed","Aucune amélioration nécessaire","Keine Verbesserung nötig","Nie potrzeba ulepszenia"],
+["No upgrades needed","Aucune amélioration nécessaire","Keine Verbesserungen nötig","Nie potrzeba ulepszeń"],
+["Maximum supported conversion reached","Conversion maximale prise en charge atteinte","Maximale unterstützte Umwandlung erreicht","Osiągnięto maksymalną obsługiwaną konwersję"],
+["Offline mode","Mode hors ligne","Offline-Modus","Tryb offline"],
+["Save settings","Enregistrer les paramètres","Einstellungen speichern","Zapisz ustawienia"],
+["Clear filters","Effacer les filtres","Filter zurücksetzen","Wyczyść filtry"],
+["Help","Aide","Hilfe","Pomoc"],
+["Close","Fermer","Schließen","Zamknij"]
 );
 
 const indexes={fr:1,de:2,pl:3};
