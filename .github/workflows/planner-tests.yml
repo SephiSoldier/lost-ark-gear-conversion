@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - name: Run conversion and backup regression tests
-        run: node --test tests/planner.test.cjs
+        run: node --test tests/planner.test.cjs tests/part2-insights.test.cjs
 
   responsive:
     name: Desktop, tablet and mobile smoke tests
@@ -38,3 +38,4 @@ jobs:
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/gear-planner-server.log 2>&1 &
           node tests/browser-smoke.cjs
           node tests/bible-sync-smoke.cjs
+          node tests/part2-browser.cjs
