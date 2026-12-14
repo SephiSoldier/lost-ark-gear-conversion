@@ -373,13 +373,15 @@ function setLanguage(value){
  renderPriority();renderConversion();renderMaterials();
 }
 const obs=new MutationObserver(function(records){
+ let rosterChanged=false;
  for(const record of records){
+  if(rosterPanel.contains(record.target))rosterChanged=true;
   if(record.type==="characterData")localize(record.target);
   for(const node of record.addedNodes)localize(node);
  }
- if(main.dataset.part2View==="planning")renderPriority();
+ if(rosterChanged&&main.dataset.part2View==="planning")renderPriority();
 });
-obs.observe(rosterPanel,{subtree:true,childList:true,characterData:true});
+obs.observe(main,{subtree:true,childList:true,characterData:true});
 window.addEventListener("storage",function(e){
  if(["gearPlanner","gearPlannerInventoryV1",originalKey].includes(e.key)){
   if(main.dataset.part2View==="planning")renderPriority();
