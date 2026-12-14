@@ -71,7 +71,7 @@ test("backup rejects dangerous or unsupported payloads without side effects",()=
  assert.throws(()=>transport.parseBackup(make(Array(101).fill(sample()))),/100 characters/i);
 });
 test("sync preserves compatible targets, flags older and lower imported data",()=>{
- const snippet=html.slice(html.indexOf("function preferredImportTarget(c){"),html.indexOf("function applySafeBibleChanges("));
+ const snippet=html.slice(html.indexOf("function preferredImportTarget(c){"),html.indexOf("function refreshSyncUndoPanel("));
  assert.ok(snippet.startsWith("function preferredImportTarget(c){"),"Could not locate sync rules");
  const saved=[sample()];
  const sync=Function("roster","targetsFor","avg",snippet+";return {preferredImportTarget,compareImportCharacter};")(saved,algo.targetsFor,algo.avg);
@@ -145,7 +145,7 @@ test("safe automatic Bible sync updates only verified improvements",()=>{
   {...sample("Decreased"),currentIlvl:1800}
  ];
  let rendered=0,savedChanges=0;
- const updater=Function("roster","render","save",source+";return applySafeBibleChanges;")(saved,()=>{rendered++},()=>{savedChanges++});
+ const updater=Function("roster","render","save","window","$",source+";return applySafeBibleChanges;")(saved,()=>{rendered++},()=>{savedChanges++},{RosterSyncUndo:{saveBatch:()=>null}},()=>({open:false}));
  const incoming=[
   {...sample("Improved"),levels:[22,21,21,21,21,21],currentIlvl:1805,loadoutUpdated:Date.now()},
   {...sample("Manual"),levels:[22,21,21,21,21,21],currentIlvl:1805},
