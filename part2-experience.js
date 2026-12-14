@@ -437,6 +437,7 @@ function setView(id,scroll){
 }
 function setLanguage(value){
  locale=value==="es"?"es":"en";document.documentElement.lang=locale;
+ document.title=locale==="es"?"Lost Ark · Calculadora de conversión de equipo":"Lost Ark Gear Conversion Planner";
  try{localStorage.setItem("gearPlannerLanguageV1",locale);}catch{}
  lang.value=locale;
  for(const [id,text] of views)tabButtons[id].textContent=T(text);
