@@ -13,7 +13,7 @@ function signature(c){
   name:c.name,region:oldValue(c.region),
   levels:c.levels,advancedLevels:oldValue(c.advancedLevels),
   currentIlvl:oldValue(c.currentIlvl),targetMode:oldValue(c.targetMode),
-  loadoutUpdated:oldValue(c.loadoutUpdated),loadoutSource:oldValue(c.loadoutSource),
+  // Timestamps and source labels can refresh in the background without any gear edits.
   classId:oldValue(c.classId),manualEdits:c.manualEdits===true
  });
 }
@@ -25,6 +25,8 @@ function changes(before,after){
   for(let i=0;i<6;i++)if(before.levels[i]!==after.levels[i])
     items.push(NAMES[i]+" +"+before.levels[i]+" → +"+after.levels[i]);
  }
+ if(oldValue(before.targetMode)!==oldValue(after.targetMode))
+  items.push("Target changed to "+(after.targetMode||"auto"));
  const old=Number(before.currentIlvl),fresh=Number(after.currentIlvl);
  if(Number.isFinite(old)&&old>0&&Number.isFinite(fresh)&&fresh>0&&Math.abs(old-fresh)>.009)
   items.push("Current ilvl "+old.toFixed(2)+" → "+fresh.toFixed(2));
