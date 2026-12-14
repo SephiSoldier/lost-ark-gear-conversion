@@ -227,3 +227,77 @@ test("non-destructive material model and shared builds use only public gear data
  assert.ok(!raw.includes("access_token")&&!raw.includes("loadoutUpdated")&&!raw.includes("advancedLevels"));
  assert.throws(()=>util.fromShare(encodeURIComponent('{"v":1,"levels":[21]}')),/Unsupported/);
 });
+
+
+test("favorites survive backup restore and do not change honing decisions",()=>{
+ const main=sample("Pinned"),alt=sample("Other");
+ main.favorite=true;alt.favorite=false;
+ const exportData=transport.makeBackup([main,alt]);
+ const restored=transport.parseBackup(JSON.stringify(exportData));
+ assert.equal(restored.characters[0].favorite,true);
+ assert.equal(restored.characters[1].favorite,false);
+ assert.equal(algo.avg(main.levels),algo.avg(restored.characters[0].levels));
+ assert.equal(algo.selectedTarget(main),algo.selectedTarget(restored.characters[0]));
+});
+test("last Bible sync can be undone without overwriting later favorite choices or edits",()=>{
+ const source=fs.readFileSync(path.join(root,"roster-sync-undo.js"),"utf8");
+ class Storage{
+  constructor(){this.items=new Map()}
+  getItem(key){return this.items.get(key)||null}
+  setItem(key,value){this.items.set(key,String(value))}
+  removeItem(key){this.items.delete(key)}
+ }
+ const store=new Storage(),win={};
+ vm.runInNewContext(source,{window:win,sessionStorage:store,Date,JSON,String,Array,Number,Map,Error,Math});
+ const undo=win.RosterSyncUndo;
+ const old=[{...sample("Pinned"),region:"CE",favorite:false}];
+ const newRoster=[{...old[0],levels:[22,21,21,21,21,21],currentIlvl:1805,loadoutUpdated:Date.now()}];
+ const batch=undo.saveBatch(old,newRoster);
+ assert.equal(batch.rows.length,1);
+ assert.ok(batch.rows[0].changes.some(x=>x==="Weapon +21 → +22"));
+ assert.ok(batch.rows[0].changes.some(x=>x.includes("Current ilvl")));
+ const now=[{...newRoster[0],favorite:true,editorOpen:true}];
+ const reversed=undo.undo(now);
+ assert.equal(reversed.restored,1);
+ assert.equal(reversed.skipped,0);
+ assert.equal(reversed.roster[0].levels[0],21);
+ assert.equal(reversed.roster[0].favorite,true,"Changing favorite state must survive undo");
+ assert.equal(reversed.roster[0].editorOpen,true);
+ assert.equal(undo.getBatch(),null,"Undo should only work once");
+ const added=sample("New from Bible");
+ const latest=undo.saveBatch(old,[...old,added]);
+ assert.ok(latest);
+ const remove=undo.undo([...old,added]);
+ assert.equal(remove.removed,1);
+ assert.equal(remove.roster.length,1);
+ const conflict=undo.saveBatch(old,newRoster);
+ assert.ok(conflict);
+ const changed={...newRoster[0],levels:[23,21,21,21,21,21],manualEdits:true};
+ const skipped=undo.undo([changed]);
+ assert.equal(skipped.skipped,1);
+ assert.equal(skipped.roster[0].levels[0],23,"Do not override manual gear changes");
+});
+test("offline PWA shell, install icons and three-step help are configured",()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,"manifest.webmanifest"),"utf8"));
+ assert.equal(manifest.display,"standalone");
+ assert.equal(manifest.start_url,"/");
+ assert.equal(manifest.icons.filter(x=>x.type==="image/png").length,2);
+ for(const entry of manifest.icons){
+  const image=fs.readFileSync(path.join(root,entry.src.replace(/^\//,"")));
+  assert.equal(image.subarray(0,8).toString("hex"),"89504e470d0a1a0a");
+  assert.equal(image.readUInt32BE(16),Number(entry.sizes.split("x")[0]));
+ }
+ assert.ok(html.includes('id="how-to-use"'));
+ assert.ok(html.includes('id="pwa-install"'));
+ assert.ok(html.includes('id="sync-changes"')&&html.includes('id="undo-sync"'));
+ assert.ok(html.includes("roster-sync-undo.js")&&html.includes("app-pwa.js"));
+ const worker=fs.readFileSync(path.join(root,"service-worker.js"),"utf8");
+ assert.ok(worker.includes('request.method!=="GET"'));
+ assert.ok(worker.includes('url.origin!==self.location.origin'));
+ assert.ok(worker.includes('["code","state","error","error_description"]'));
+ assert.ok(worker.includes('" /index.html"')===false);
+ assert.ok(worker.includes('"/index.html"')&&worker.includes('"/conversion-lab.js'));
+ const pwa=fs.readFileSync(path.join(root,"app-pwa.js"),"utf8");
+ assert.ok(pwa.includes("beforeinstallprompt"));
+ assert.ok(pwa.includes('register("/service-worker.js"'));
+});
