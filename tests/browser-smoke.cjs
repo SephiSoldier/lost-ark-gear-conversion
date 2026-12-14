@@ -28,6 +28,18 @@ async function run(){
    assert.equal(new URL(page.url()).hash,"#planner","Preserve navigation fragment");
    await page.locator("#roster > .character-card").first().waitFor();
    assert.equal(await page.locator("#roster > .character-card").count(),3,"All characters should render");
+   assert.equal(await page.locator("#roster-switcher .roster-nav-row").count(),3,"Every character should have a favorite control");
+   await page.locator("#how-to-use > summary").click();
+   assert.equal(await page.locator("#how-to-use .quick-guide-body ol li").count(),3,"Help should contain just three steps");
+   await page.locator("#how-to-use > summary").click();
+   const favorite=page.locator("#roster-switcher .roster-nav-row").filter({hasText:"Bardalt"}).locator(".favorite-toggle");
+   await favorite.click();
+   assert.equal(await page.locator("#roster-switcher .roster-nav-row").first().locator(".roster-navitem strong").first().textContent(),"Bardalt","Favorite character must appear first");
+   assert.match(await page.locator("#roster-switcher .roster-group-heading").first().textContent(),/Favorites/);
+   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("gearPlanner")).find(c=>c.name==="Bardalt").favorite),true);
+   const pwaManifest=await page.request.get(ORIGIN+"manifest.webmanifest");
+   assert.equal(pwaManifest.status(),200);
+   assert.equal((await pwaManifest.json()).display,"standalone");
    assert.equal(await page.locator("#planner-overview .milestone-summary").count(),3,"Three milestone cards expected");
    assert.equal(await page.locator("#roster .gear-slot").count(),18,"Each character should show six equipment slots");
    assert.equal(await page.locator("#roster .gear-tooltip").count(),18,"Each slot should have a help tooltip");
@@ -130,6 +142,19 @@ async function run(){
    assert.equal(await preview.locator('#shared-build-preview .shared-build-gear span').count(),6);
    assert.equal(await preview.locator('#roster > .character-card').count(),0,"Shared links must never import a roster automatically");
    await visitor.close();
+   const swReady=await page.evaluate(async()=>{
+     if(!("serviceWorker" in navigator))return false;
+     await navigator.serviceWorker.ready;return true;
+   });
+   assert.equal(swReady,true,"PWA must register its service worker");
+   await page.reload({waitUntil:"load"});
+   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:15000});
+   await page.context().setOffline(true);
+   await page.reload({waitUntil:"load"});
+   assert.equal(await page.locator("#roster > .character-card").count(),3,"Saved roster and planner must work offline");
+   assert.equal(await page.locator("#pwa-offline-status").isVisible(),true);
+   assert.equal(await page.locator("#roster-switcher .roster-nav-row").first().locator(".roster-navitem strong").first().textContent(),"Bardalt","Favorites must persist offline");
+   await page.context().setOffline(false);
    assert.deepEqual(errors,[],"Browser JavaScript errors");
    console.log("Browser smoke tests passed at 1440, 800 and 390px.");
  }finally{await browser.close()}
