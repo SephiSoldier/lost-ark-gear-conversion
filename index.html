@@ -332,6 +332,7 @@ function render(){
     selectCharacter:name=>{activeCharacterName=name;activeRosterFilter='all';$('#roster-search').value='';updateRosterNavigator();document.querySelector('#roster > .character-card:not([hidden])')?.scrollIntoView({block:'start',behavior:'smooth'})}
   });
   updateRosterNavigator();
+  refreshSyncUndoPanel();
 }
 
 let activeCharacterName='';
@@ -518,7 +519,7 @@ document.querySelectorAll('#mobile-planner-nav [data-jump]').forEach(button=>{
  };
 });
 $('#add').onclick=()=>{let n=1;while(roster.some(c=>c.name==='New character '+n))n++;activeCharacterName='New character '+n;roster.push({name:activeCharacterName,targetMode:'auto',levels:[21,21,21,21,21,21],editorOpen:true});render()};
-$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';render()}};
+$('#reset').onclick=()=>{if(confirm('Clear your locally saved roster?')){roster=[];activeCharacterName='';window.RosterSyncUndo?.clear();render()}};
 const backupFeedback=(text,error=false)=>{
   const panel=$('#backup-message');panel.textContent=text;panel.classList.toggle('backup-error',error);
 };
@@ -543,6 +544,7 @@ $('#backup-import-file').onchange=async()=>{
     const imported=window.GearPlannerBackup.parseBackup(await file.text());
     if(!confirm('Replace your '+roster.length+' saved character(s) with '+imported.characters.length+' from this backup? This will overwrite your local roster.'))return;
     if(imported.costSettings!==null)localStorage.setItem('gearPlannerCostsV1',JSON.stringify(imported.costSettings));
+    window.RosterSyncUndo?.clear();
     roster=imported.characters;activeCharacterName=roster[0]?.name||'';
     $('#roster-search').value='';activeRosterFilter='all';
     render();enhancements?.reloadCosts?.();
@@ -672,7 +674,38 @@ function compareImportCharacter(c){
   }
   return {kind:'same',label:'No change',description:'Gear honing levels match your saved character.',deltas,previous:before};
 }
+function refreshSyncUndoPanel(){
+  const panel=$('#sync-changes');if(!panel)return;
+  const batch=window.RosterSyncUndo?.getBatch();
+  panel.hidden=!batch;
+  if(!batch)return;
+  const list=$('#sync-change-list');list.replaceChildren();
+  const shown=batch.rows.slice(0,40);
+  for(const entry of shown){
+    const item=document.createElement('li');
+    const name=document.createElement('span');name.className='sync-change-name';
+    name.textContent=entry.name+': ';
+    item.append(name,document.createTextNode(entry.changes.join(' · ')));
+    list.append(item);
+  }
+  if(batch.rows.length>shown.length){
+    const rest=document.createElement('li');rest.textContent='And '+(batch.rows.length-shown.length)+' more characters.';list.append(rest);
+  }
+  const count=batch.rows.length;
+  $('#sync-change-summary').textContent="What's new? "+count+" changed character"+(count===1?'':'s')+" · Undo available";
+  $('#sync-change-date').textContent='Last saved gear changes: '+new Date(batch.timestamp).toLocaleString();
+}
+$('#undo-sync').onclick=()=>{
+  const result=window.RosterSyncUndo?.undo(roster);
+  if(!result||result.noUndo){say('There is no recent synchronization to undo.');return}
+  roster=result.roster;render();
+  $('#preview').replaceChildren();
+  const done=result.restored+result.removed;
+  say('Undo complete: '+done+' character'+(done===1?'':'s')+' restored or removed.'+
+    (result.skipped?' '+result.skipped+' skipped because gear or targets changed after the sync.':''));
+};
 function applySafeBibleChanges(ready,comparisons){
+  const before=JSON.parse(JSON.stringify(roster));
   const updated=[];
   for(const incoming of ready){
     const comparison=comparisons.get(incoming.region+':'+incoming.name.toLowerCase());
@@ -699,7 +732,8 @@ function applySafeBibleChanges(ready,comparisons){
       if(incoming.loadoutSource)existing.loadoutSource=incoming.loadoutSource;
     }
   }
-  if(updated.length){render()}else{save()}
+  if(updated.length)window.RosterSyncUndo?.saveBatch(before,roster);
+  if(updated.length){render();$('#sync-changes').open=true}else{save()}
   return updated;
 }
 async function importRoster({automatic=false,force=false}={}){
@@ -819,12 +853,15 @@ async function importRoster({automatic=false,force=false}={}){
         const warning=flagged.length
           ?' WARNING: '+flagged.length+' reviewed character(s) include lower gear, older data or manual changes that will be overwritten.':'';
         if(!confirm('Import '+chosen.length+' selected character(s) from Lost Ark Bible? Existing gear will be updated, but compatible personal targets will be preserved.'+warning))return;
+        const beforeImport=JSON.parse(JSON.stringify(roster));
         for(const c of chosen){
           const existing=roster.find(x=>x.name.toLowerCase()===c.name.toLowerCase());
           if(existing){existing.levels=c.levels;existing.currentIlvl=c.currentIlvl;existing.targetMode=c.targetMode;existing.loadoutUpdated=c.loadoutUpdated;existing.loadoutSource=c.loadoutSource;existing.advancedLevels=c.advancedLevels;existing.classId=c.classId||existing.classId||null;existing.manualEdits=false}
           else roster.push({name:c.name,levels:c.levels,currentIlvl:c.currentIlvl,targetMode:c.targetMode,loadoutUpdated:c.loadoutUpdated,loadoutSource:c.loadoutSource,advancedLevels:c.advancedLevels,classId:c.classId,manualEdits:false});
         }
-        render();out.replaceChildren();say('Imported '+chosen.length+' characters. Personal targets were kept where still valid.');
+        const changed=window.RosterSyncUndo?.saveBatch(beforeImport,roster);
+        render();if(changed)$('#sync-changes').open=true;
+        out.replaceChildren();say('Imported '+chosen.length+' characters. Personal targets were kept where still valid.');
       };
       actions.append(b);out.append(actions);
     }
