@@ -186,3 +186,44 @@ test("public social preview is a 1200x630 PNG with crawler-ready metadata",()=>{
  assert.ok(head.includes(imageUrl),"Open Graph image must use a public absolute URL");
  assert.ok(!head.includes("utm_source="),"Canonical social URL should be clean");
 });
+
+
+test("16-slot Part 2 conversion traces six weapon and two per armor source",()=>{
+ const source=fs.readFileSync(path.join(root,"conversion-lab.js"),"utf8");
+ const window={};vm.runInNewContext(source,{window,Map,Array,Number,String,Error,Math});
+ const lab=window.GearConversionLab;
+ assert.equal(lab.slots.length,16);
+ assert.equal(new Set(lab.slots.map(x=>x.id)).size,16);
+ const counts=Array.from({length:6},(_,i)=>lab.slots.filter(slot=>slot.source===i).length);
+ assert.deepEqual(counts,[6,2,2,2,2,2]);
+ assert.deepEqual(["Weapons","Armor","Artifacts","Accessories"].map(k=>lab.slots.filter(x=>x.group===k).length),[2,6,2,6]);
+ for(const levels of [[21,21,21,21,21,21],[22,21,23,20,19,25],[25,25,25,25,25,25]]){
+  const copy=[...levels],estimate=lab.project(levels,algo.level);
+  assert.equal(estimate.items.length,16);
+  assert.ok(Math.abs(estimate.average-algo.avg(levels))<1e-8,"Six-source average should equal 16-slot projection");
+  assert.ok(estimate.items.every(x=>x.estimatedIlvl===algo.level(levels[x.source])));
+  assert.deepEqual(levels,copy,"Projection must never mutate saved honing levels");
+ }
+ assert.throws(()=>lab.project([21,21],algo.level),/Six honing levels/);
+});
+test("non-destructive material model and shared builds use only public gear data",()=>{
+ const source=fs.readFileSync(path.join(root,"planner-utilities.js"),"utf8");
+ const window={};vm.runInNewContext(source,{window,Array,Number,String,Error,Math,JSON,Date});
+ const util=window.PlannerUtilities;
+ const before=[21,21,21,21,21,21],after=[22,22,22,22,22,22];
+ const settings={weaponGold:20,armorGold:10,weaponStones:30,armorStones:8,leaps:3,fusion:2,shards:4};
+ const totals=util.requirements(before,after,settings);
+ assert.equal(totals.successes,6);
+ assert.equal(totals.weaponStones,30);
+ assert.equal(totals.armorStones,40);
+ assert.equal(totals.gold,70);
+ assert.equal(totals.leaps,18);
+ assert.deepEqual(before,[21,21,21,21,21,21],"Material calculation must not change gear");
+ const raw=JSON.stringify(util.payload(sample()));
+ const parsed=util.fromShare(encodeURIComponent(raw));
+ assert.deepEqual(Array.from(parsed.levels),[21,21,21,21,21,21]);
+ assert.equal(parsed.targetMode,"1810");
+ assert.equal(parsed.name,"Sephisoldier");
+ assert.ok(!raw.includes("access_token")&&!raw.includes("loadoutUpdated")&&!raw.includes("advancedLevels"));
+ assert.throws(()=>util.fromShare(encodeURIComponent('{"v":1,"levels":[21]}')),/Unsupported/);
+});
