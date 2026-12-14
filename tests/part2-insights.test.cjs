@@ -50,7 +50,7 @@ test("successful-level count and weighted converted average agree with original 
  const a=[21,21,21,21,21,21];
  assert.equal(api.average(a),1790);
  assert.equal(api.average([22,21,21,21,21,21]),1790+5*6/16);
- assert.equal(api.minimumUpgrades(a,1795),2);
+ assert.equal(api.minimumUpgrades(a,1795),3);
  assert.equal(api.minimumUpgrades(Array(6).fill(25),1815),0);
  assert.equal(api.average([14,21,21,21,21,21]),null);
 });
