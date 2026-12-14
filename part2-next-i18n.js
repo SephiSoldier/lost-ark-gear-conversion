@@ -64,6 +64,27 @@ rows.push(
 ["Sidereal Evolution and Elgic Infusion values matched the official transfer table.","Los valores de Evolution y Elgic Infusion Sidereal coinciden con la tabla oficial de transferencia.","Les valeurs d'Evolution et d'Elgic Infusion correspondent au tableau officiel.","Die Evolution- und Elgic-Infusion-Werte entsprechen der offiziellen Transfertabelle.","Wartości Evolution i Elgic Infusion odpowiadają oficjalnej tabeli przenoszenia."],
 ["Select Evolution and Elgic Infusion to apply the published Sidereal table; otherwise no exact Sidereal replacement is calculated.","Selecciona Evolution y Elgic Infusion para aplicar la tabla oficial Sidereal; sin ambos datos no se calculará la sustitución exacta.","Sélectionnez Evolution et Elgic Infusion pour appliquer le tableau sidéral officiel ; sinon, aucun remplacement exact n'est calculé.","Wähle Evolution und Elgic Infusion für die offizielle Sidereal-Tabelle. Ohne beide Angaben wird keine genaue Ersetzung berechnet.","Wybierz Evolution i Elgic Infusion, aby zastosować oficjalną tabelę Sidereal. Bez tych danych dokładna konwersja nie jest obliczana."]
 );
+rows.push(
+["ARKESIA · CHARACTER PROFILE","ARKESIA · PERFIL DE PERSONAJE","ARKESIA · PROFIL DU PERSONNAGE","ARKESIA · CHARAKTERPROFIL","ARKESIA · PROFIL POSTACI"],
+["Adventurer","Aventurero","Aventurier","Abenteurer","Poszukiwacz przygód"],
+["★ Favorite","★ Favorito","★ Favori","★ Favorit","★ Ulubione"],
+["Current ilvl","Ilvl actual","Niveau actuel","Aktuelle Gegenstandsstufe","Aktualny poziom przedmiotu"],
+["Converted ilvl is a planning estimate, not a confirmed in-game result.","El ilvl convertido es una estimación del planificador, no un resultado confirmado dentro del juego.","Le niveau converti est une estimation, pas un résultat confirmé en jeu.","Die umgewandelte Gegenstandsstufe ist eine Planungsschätzung, kein bestätigtes Ergebnis im Spiel.","Poziom po konwersji jest szacunkiem planera, a nie potwierdzonym wynikiem z gry."],
+["SELECTED ADVENTURER","AVENTURERO SELECCIONADO","AVENTURIER SÉLECTIONNÉ","AUSGEWÄHLTER ABENTEURER","WYBRANY POSZUKIWACZ PRZYGÓD"],
+["Roster completion & milestones","Objetivos completados y progresión","Objectifs atteints et progression","Abgeschlossene Ziele und Meilensteine","Ukończone cele i kamienie milowe"],
+["Characters at target","Personajes que han alcanzado su objetivo","Personnages ayant atteint leur objectif","Charaktere am Ziel","Postacie z osiągniętym celem"],
+["Projected ilvl milestones","Objetivos de ilvl proyectado","Paliers de niveau estimé","Prognostizierte Gegenstandsstufenziele","Progi prognozowanego poziomu przedmiotu"],
+["Characters at milestone","Personajes que alcanzan el objetivo","Personnages au palier","Charaktere am Meilenstein","Postacie na danym progu"],
+["These milestones use estimated converted ilvl; they are not official character power ratings.","Estos objetivos usan el ilvl convertido estimado; no son indicadores oficiales de poder de los personajes.","Ces paliers utilisent le niveau converti estimé et ne représentent pas une puissance officielle du personnage.","Diese Meilensteine beruhen auf geschätzten umgewandelten Stufen und sind keine offiziellen Stärkeangaben.","Progi wykorzystują szacowany poziom po konwersji i nie są oficjalnymi ocenami siły postaci."],
+["CONFIRMED SOURCE LINKS","ORÍGENES DE EQUIPO CONFIRMADOS","LIENS D'ORIGINE CONFIRMÉS","BESTÄTIGTE AUSGANGSAUSRÜSTUNG","POTWIERDZONE ŹRÓDŁA WYPOSAŻENIA"],
+["From 6 pieces to 16 slots","De 6 piezas a 16 espacios","De 6 pièces à 16 emplacements","Von 6 Ausrüstungsteilen zu 16 Plätzen","Z 6 przedmiotów do 16 slotów"],
+["Select an original item or a new slot to highlight its conversion path.","Selecciona una pieza original o un espacio nuevo para destacar su ruta de conversión.","Sélectionnez une pièce d'origine ou un nouvel emplacement pour mettre en évidence sa conversion.","Wähle ein ursprüngliches Ausrüstungsteil oder einen neuen Platz, um seine Umwandlung zu markieren.","Wybierz przedmiot źródłowy lub nowy slot, aby podświetlić ścieżkę konwersji."],
+["Interactive 6 to 16 equipment connections","Conexiones interactivas de 6 a 16 piezas","Connexions interactives de 6 à 16 pièces","Interaktive Verbindung von 6 zu 16 Ausrüstungsplätzen","Interaktywne połączenia 6 do 16 elementów wyposażenia"],
+["connected slots","espacios conectados","emplacements reliés","verbundene Plätze","połączonych slotów"],
+["slots","espacios","emplacements","Plätze","sloty"],
+["From","De","Depuis","Von","Z"],
+["The lines show officially announced item-level origins. Honing and actual refining progress follow separate rules.","Las líneas muestran los orígenes del nivel de objeto anunciados oficialmente. El honing y el refinamiento real siguen reglas independientes.","Les lignes montrent les origines officielles des niveaux d'objet. L'affinage et la progression réelle suivent des règles distinctes.","Die Linien zeigen offiziell angekündigte Gegenstandsstufenquellen. Aufwertung und Verfeinerung folgen eigenen Regeln.","Linie pokazują oficjalnie ogłoszone źródła poziomów przedmiotów. Ulepszanie i rzeczywiste udoskonalanie mają osobne zasady."]
+);
 const locales={es:1,fr:2,de:3,pl:4},values={es:Object.create(null),fr:Object.create(null),de:Object.create(null),pl:Object.create(null)};
 for(const row of rows)for(const [locale,index] of Object.entries(locales))values[locale][row[0]]=row[index];
 const reverse=Object.create(null);
