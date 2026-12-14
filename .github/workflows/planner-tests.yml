@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: '22'
       - name: Run conversion and backup regression tests
-        run: node --test tests/planner.test.cjs tests/part2-insights.test.cjs
+        run: node --test tests/planner.test.cjs tests/part2-insights.test.cjs tests/translation-catalog.test.cjs
 
   responsive:
     name: Desktop, tablet and mobile smoke tests
