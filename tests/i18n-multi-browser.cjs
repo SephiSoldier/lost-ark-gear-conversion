@@ -9,6 +9,11 @@ const cases={
  de:{tabs:["Meine Charaktere","Übersicht","Ausrüstungsumwandlung","Verbesserungsplaner","Materialien"],title:"Maximale unterstützte Umwandlung erreicht",saved:"GESPEICHERTE AUSRÜSTUNG",progress:"UMWANDLUNGSFORTSCHRITT",recommended:"EMPFOHLENER AUFWERTUNGSPLAN",inventory:"Dein verfügbarer Vorrat",slot:"Details zur Umwandlung der 16 Plätze",interactive:"Interaktiv",help:"Passe eines der sechs ursprünglichen Ausrüstungsteile an",panel:"Charakter wählen und Verbesserungen planen"},
  pl:{tabs:["Moje postacie","Panel postępów","Konwersja wyposażenia","Planer ulepszeń","Materiały"],title:"Osiągnięto maksymalną obsługiwaną konwersję",saved:"ZAPISANE WYPOSAŻENIE",progress:"POSTĘP KONWERSJI",recommended:"ZALECANY PLAN ULEPSZEŃ",inventory:"Twoje dostępne zasoby",slot:"Szczegóły konwersji 16 slotów",interactive:"Interaktywne",help:"Zmień dowolny z sześciu przedmiotów źródłowych",panel:"Wybierz postać i zaplanuj ulepszenia"}
 };
+const expectedReleaseNotes={
+ fr:"Origines confirmées des accessoires et précautions pour les conversions sidérales",
+ de:"Bestätigte Accessoire-Herkunft und Schutzmaßnahmen für die Sidereal-Umwandlung",
+ pl:"Potwierdzone źródła akcesoriów i zabezpieczenia konwersji Sidereal"
+};
 async function run(){
  const browser=await chromium.launch({headless:true});
  try {
@@ -24,6 +29,7 @@ async function run(){
     assert.equal(await page.locator("#part2-language").inputValue(),lang);
     assert.equal(await page.evaluate(()=>document.documentElement.lang),lang);
     assert.equal(await page.locator("#part2-language option").count(),5);
+    assert.equal(await page.locator("#part2-release-status .part2-version-content li").nth(2).textContent(),expectedReleaseNotes[lang],lang+" release-note translation");
     for(const [i,id] of ["roster","dashboard","conversion","planning","materials"].entries())
      assert.equal(await page.locator("#part2-tab-"+id).textContent(),expected.tabs[i],lang+": "+id);
     assert.equal(await page.locator("#roster-section h2").textContent(),expected.panel);
@@ -64,6 +70,7 @@ async function run(){
       return {missingCount:missing.length,missingKeys:missing.slice(0,125),englishResidual:[...new Set(residual)].slice(0,60)};
      });
      console.log("I18N coverage "+lang+": "+JSON.stringify(details));
+     assert.equal(details.missingCount,0,lang+" should cover every Spanish catalog key");
     }
     await page.locator("#part2-language").selectOption("en");
     assert.equal(await page.locator("#part2-tab-planning").textContent(),"Upgrade Planner");
