@@ -38,8 +38,8 @@ async function run(){
    assert.equal(await page.locator("#roster-section").isVisible(),false);
    assert.equal(await page.locator(".part2-slot").count(),16);
    assert.match(await page.locator(".part2-slot").filter({hasText:"Belt"}).textContent(),/starts honing from scratch/);
-   assert.match(await page.locator(".part2-slot").filter({hasText:"Necklace"}).textContent(),/Source not confirmed/);
-   assert.match(await page.locator(".part2-slot").filter({hasText:"Necklace"}).textContent(),/Not calculated/);
+   assert.match(await page.locator(".part2-slot").filter({hasText:"Necklace"}).textContent(),/Confirmed source/);
+   assert.match(await page.locator(".part2-slot").filter({hasText:"Necklace"}).textContent(),/Helmet/);
    assert.match(await page.locator(".part2-slot").filter({hasText:"Halidom"}).textContent(),/Confirmed source/);
    await page.locator(".part2-original-details > summary").click();
    await page.locator(".part2-source-grid input").first().fill("1775");
@@ -47,6 +47,10 @@ async function run(){
    assert.match(await page.locator(".part2-slot").filter({hasText:"Weapon"}).first().textContent(),/1785/);
    assert.match(await page.locator(".part2-slot").filter({hasText:"Weapon"}).first().textContent(),/Refine 2/);
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("gearPlannerOriginalItemLevelsV1"))[":lancer"][0]),1775);
+   await page.locator(".part2-source-grid select").first().selectOption("9");
+   await page.locator(".part2-source-grid select").nth(1).selectOption("3");
+   assert.match(await page.locator(".part2-slot").filter({hasText:"Weapon"}).first().textContent(),/1840/);
+   assert.match(await page.locator(".part2-slot").filter({hasText:"Weapon"}).first().textContent(),/New Elgic Infusion/);
    await page.locator("#part2-language").selectOption("es");
    assert.equal(await page.locator("#part2-tab-conversion").textContent(),"Conversión de equipo");
    await page.reload({waitUntil:"load"});
