@@ -1,0 +1,48 @@
+/* Compact quality-of-life controls: favorites, sync changes, one-step undo and a small help guide */
+#roster-switcher .roster-nav-row{position:relative;display:flex;align-items:center;min-width:0;max-width:100%;width:100%}
+#roster-switcher .roster-nav-row>.roster-navitem{min-width:0;width:100%;padding-right:40px}
+#roster-switcher .roster-nav-row>.favorite-toggle{
+ position:absolute;right:6px;top:50%;transform:translateY(-50%);width:29px;height:33px;padding:3px;
+ display:grid;place-items:center;z-index:2;min-height:0;
+ background:transparent;border:1px solid transparent;border-radius:9px;color:#8da6c6;
+ font-size:22px;line-height:1;box-shadow:none
+}
+#roster-switcher .roster-nav-row>.favorite-toggle:hover{background:#304462;border-color:#58749c;transform:translateY(-50%);box-shadow:none;color:#f4cd84}
+#roster-switcher .roster-nav-row>.favorite-toggle[aria-pressed="true"]{color:#f0c77c;text-shadow:0 0 10px rgba(235,192,109,.22)}
+#roster-switcher .roster-group-heading.is-favorites{color:#f5d399}
+#roster .selected-character-title>.favorite-toggle{
+ flex:0 0 auto;display:grid;place-items:center;width:37px;height:37px;min-height:0;
+ padding:1px;margin-left:5px;border:1px solid #576d88;border-radius:10px;
+ background:#20334c;color:#8ea7c4;font-size:23px;line-height:1;box-shadow:none
+}
+#roster .selected-character-title>.favorite-toggle[aria-pressed="true"]{color:#f6cb80;border-color:#9b7a46;background:#403727}
+#roster .selected-character-title>.favorite-toggle:hover{transform:none;box-shadow:none;background:#324762}
+.site-header .quick-guide{position:relative;border:1px solid #51668a;border-radius:11px;background:rgba(30,48,74,.68);margin-top:12px;padding:0;max-width:660px}
+.site-header .quick-guide>summary{cursor:pointer;list-style-position:inside;padding:10px 12px;color:#d0def5;font-size:12px;font-weight:800;min-height:39px}
+.site-header .quick-guide[open]>summary{border-bottom:1px solid #455b79}
+.site-header .quick-guide-body{padding:10px 16px 14px}
+.site-header .quick-guide-body ol{margin:0;padding-left:23px;display:grid;gap:8px;color:#c1d5ed;font-size:12px;line-height:1.55}
+.site-header .quick-guide-body li strong{color:#ecf4ff}
+.site-header .quick-guide-install{font-size:11px;color:#aabfdb;line-height:1.65;margin:10px 0 0}
+.site-header #pwa-install{margin-top:9px;min-height:38px;padding:8px 12px;font-size:11px;background:#315957;border:1px solid #6cab98;color:#e3fff4}
+.site-header #pwa-install[hidden]{display:none}
+#pwa-offline-status:not([hidden]){display:block;color:#f4d296;background:#443823;border:1px solid #896d42;border-radius:10px;font-size:12px;padding:8px 12px;margin:12px 0 0}
+#import-section .sync-change-panel{margin:13px 0 10px;border:1px solid #5b8077;border-radius:12px;background:#173333;box-shadow:none;overflow:hidden}
+#import-section .sync-change-panel[hidden]{display:none!important}
+#import-section .sync-change-panel>summary{color:#b4edcf;font-size:13px;line-height:1.4;padding:11px 14px;cursor:pointer;font-weight:850}
+#import-section .sync-change-panel[open]>summary{border-bottom:1px solid #3e7464}
+#import-section .sync-change-body{padding:10px 14px 14px}
+#import-section .sync-change-body p{margin:4px 0 8px;color:#b9d8d0;font-size:11px}
+#import-section .sync-change-body ul{margin:8px 0 12px;padding-left:22px;display:grid;gap:5px}
+#import-section .sync-change-body li{font-size:12px;line-height:1.5;color:#d3eee2}
+#import-section .sync-change-body .sync-change-name{color:#f1ddaf;font-weight:800}
+#import-section #undo-sync{font-size:12px;font-weight:800;min-height:39px;padding:8px 13px;background:#415270;border:1px solid #8295b4}
+#import-section .sync-change-body small{display:block;color:#9ebcac;font-size:10px;line-height:1.55;margin-top:8px}
+@media(min-width:651px) and (max-width:900px){
+ #roster-switcher .roster-nav-row{flex:0 0 205px;width:205px}
+ #roster-switcher .roster-nav-row>.roster-navitem{flex:1 1 auto;width:100%;padding-right:36px}
+}
+@media(max-width:650px){
+ .site-header .quick-guide{margin-top:10px}
+ #roster .selected-character-title>.favorite-toggle{width:34px;height:34px;font-size:21px}
+}
