@@ -23,6 +23,8 @@ async function run(){
    assert.equal(await card.locator(".visual-profile-stat").count(),3);
    assert.equal(await card.getAttribute("data-visual-favorite"),"true");
    assert.equal(await page.locator("#roster-sidebar .visual-selected-card").count(),1);
+   const whiteAvatarFilter=await page.locator(".visual-avatar img").first().evaluate(img=>getComputedStyle(img).filter);
+   assert.match(whiteAvatarFilter,/brightness\(0\).*invert\(1\)/,"Class icons in roster and sidebar should display in white");
    assert.ok((await card.locator(".visual-profile-class").textContent()).includes("Sorceress"));
    await page.locator("#part2-tab-dashboard").click();
    assert.equal(await page.locator(".visual-dashboard-insights").count(),1);
