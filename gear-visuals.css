@@ -23,7 +23,7 @@
 .visual-selected-caption,.visual-profile-kicker{display:block;color:#b9a489;font-size:.73rem;font-weight:800;letter-spacing:.11em}
 .visual-selected-identity{display:flex;align-items:center;gap:12px;margin:12px 0;min-width:0}
 .visual-avatar{width:53px;height:53px;border:1px solid var(--visual-accent,#e9c585);border-radius:13px;flex-shrink:0;display:grid;place-items:center;color:#fff4d8;font-size:1.12rem;font-weight:800;background:radial-gradient(circle at 50% 20%,rgba(246,227,178,.18),transparent 70%),#273446;box-shadow:0 0 15px rgba(206,170,113,.12),inset 0 1px 0 rgba(250,237,208,.16)}
-.visual-avatar img{width:77%;height:77%;object-fit:contain;filter:drop-shadow(0 1px 4px #0007)}
+.visual-avatar img{width:77%;height:77%;object-fit:contain;filter:brightness(0) invert(1) drop-shadow(0 1px 4px #0007)}
 .visual-selected-copy{display:grid;gap:4px;min-width:0}
 .visual-selected-copy strong{overflow-wrap:anywhere;color:#f8eaca;font-size:1.02rem}
 .visual-selected-copy span{color:#b4bdd0;font-size:.85rem}
