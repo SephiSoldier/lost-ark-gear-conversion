@@ -1,0 +1,30 @@
+{
+  "name": "Lost Ark Gear Conversion Planner",
+  "short_name": "Lost Ark Planner",
+  "description": "An unofficial Lost Ark Part 2 gear conversion and honing planner. View your saved roster and plan gear upgrades.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b111c",
+  "theme_color": "#111c30",
+  "lang": "en",
+  "categories": [
+    "games",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
