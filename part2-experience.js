@@ -9,10 +9,10 @@ const GEAR=[
 ["helm","Helm","Armor",1,"carry"],["pauldrons","Pauldrons","Armor",2,"carry"],
 ["chestpiece","Chestpiece","Armor",3,"carry"],["pants","Pants","Armor",4,"carry"],["gloves","Gloves","Armor",5,"carry"],
 ["belt","Belt","Armor",0,"belt"],["halidom","Halidom","Artifacts",0,"separate"],["sigil","Sigil","Artifacts",0,"separate"],
-["necklace","Necklace","Accessories",1,"separate"],["earring1","Earring I","Accessories",2,"separate"],
-["earring2","Earring II","Accessories",3,"separate"],["ring1","Ring I","Accessories",4,"separate"],
-["ring2","Ring II","Accessories",5,"separate"],["bracelet","Bracelet","Accessories",0,"separate"]
-].map(function(a){return {id:a[0],name:a[1],group:a[2],source:a[3],rule:a[4],sourceVerified:a[2]!=="Accessories"||a[0]==="bracelet"};});
+["necklace","Necklace","Accessories",null,"unconfirmed"],["earring1","Earring I","Accessories",null,"unconfirmed"],
+["earring2","Earring II","Accessories",null,"unconfirmed"],["ring1","Ring I","Accessories",null,"unconfirmed"],
+["ring2","Ring II","Accessories",null,"unconfirmed"],["bracelet","Bracelet","Accessories",0,"separate"]
+].map(function(a){return {id:a[0],name:a[1],group:a[2],source:a[3],rule:a[4],sourceVerified:a[3]!==null};});
 function valid(a){return Array.isArray(a)&&a.length===6&&a.every(function(n){return Number.isInteger(n)&&n>=15&&n<=25;});}
 function average(a){return valid(a)?a.reduce(function(t,n,i){return t+CV[n-15]*(i===0?6:2);},0)/16:null;}
 function targetFor(c){
@@ -44,19 +44,7 @@ function priorities(roster){
    target:target,gap:target===null?0:Math.max(0,target-ilvl),steps:target===null?0:minimumUpgrades(c.levels,target)};
  });
 }
-const BANDS=[
-[1675,"Uncommon",0],[1680,"Uncommon",1],[1685,"Uncommon",2],[1690,"Uncommon",3],[1695,"Uncommon",4],
-[1700,"Rare",0],[1705,"Rare",1],[1710,"Rare",2],[1715,"Rare",3],[1720,"Rare",4],
-[1725,"Epic",0],[1730,"Epic",1],[1735,"Epic",2],[1740,"Epic",3],[1745,"Epic",4],
-[1750,"Legendary",0],[1755,"Legendary",1],[1760,"Legendary",2],[1765,"Legendary",3],[1770,"Legendary",4],
-[1775,"Relic",2,1785],[1780,"Relic",3,1790],[1785,"Relic",4,1795],
-[1790,"Ancient",0,1800],[1795,"Ancient",2,1810],[1800,"Ancient",3,1815]
-];
-function officialConversion(oldIlvl){
- if(!Number.isFinite(oldIlvl)||oldIlvl<=1600||oldIlvl>1800)return null;
- const row=BANDS.find(function(b){return oldIlvl<=b[0];});
- return row?{tier:4,grade:row[1],refine:row[2],ilvl:row[3]||row[0]}:null;
-}
+function officialConversion(oldIlvl){return window.Part2Official?.convert(oldIlvl)||null;}
 window.Part2Insights=Object.freeze({slots:GEAR,average:average,targetFor:targetFor,minimumUpgrades:minimumUpgrades,priorities:priorities,officialConversion:officialConversion});
 if(typeof document==="undefined")return;
 const $=function(s){return document.querySelector(s);};
@@ -230,7 +218,7 @@ document.documentElement.lang=locale;
 
 const nav=el("nav","part2-view-tabs");nav.id="part2-view-tabs";nav.setAttribute("aria-label","Planner sections");
 const tabs=el("div","part2-tab-list");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Planner sections");
-const views=[["roster","My Roster"],["conversion","Gear Conversion"],["planning","Upgrade Planner"],["materials","Materials"]];
+const views=[["roster","My Roster"],["dashboard","Dashboard"],["conversion","Gear Conversion"],["planning","Upgrade Planner"],["materials","Materials"]];
 const tabButtons={};
 for(const [id,title] of views){
  const b=el("button","part2-tab",T(title));b.type="button";b.id="part2-tab-"+id;
@@ -249,6 +237,10 @@ const lang=el("select");lang.id="part2-language";lang.setAttribute("aria-label",
 lang.append(new Option("English","en"),new Option("Español","es"),new Option("Français","fr"),new Option("Deutsch","de"),new Option("Polski","pl"));lang.value=locale;
 lang.onchange=function(){setLanguage(lang.value);};langWrap.append(lang);
 nav.append(tabs,langWrap);importPanel.before(nav);
+let versionInfo=window.Part2Advanced?.createVersionInfo(T)||null;
+if(versionInfo)nav.after(versionInfo);
+const dashboard=el("section","part2-view-panel part2-dashboard-view");dashboard.id="part2-dashboard-view";
+rosterPanel.before(dashboard);
 
 const board=el("section","part2-priority-board");board.id="part2-priority";
 board.innerHTML='<div class="part2-panel-heading"><div><p class="part2-kicker">PART 2 · ROSTER</p><h2></h2><p class="part2-description"></p></div></div><div class="part2-board-actions"><label for="part2-priority-sort"></label><select id="part2-priority-sort" aria-label="Sort character priorities"></select></div><div class="part2-priority-list" id="part2-priority-list" aria-live="polite"></div>';
@@ -433,11 +425,12 @@ function setView(id,scroll){
  main.dataset.part2View=id;
  importPanel.hidden=id!=="roster";
  rosterPanel.hidden=id!=="roster"&&id!=="planning";
- board.hidden=id!=="planning";conversion.hidden=id!=="conversion";materials.hidden=id!=="materials";
+ board.hidden=id!=="planning";dashboard.hidden=id!=="dashboard";conversion.hidden=id!=="conversion";materials.hidden=id!=="materials";
  for(const [key,button] of Object.entries(tabButtons)){
   button.setAttribute("aria-selected",key===id?"true":"false");button.tabIndex=key===id?0:-1;
  }
- if(id==="planning")renderPriority();if(id==="conversion")renderConversion();if(id==="materials")renderMaterials();
+ if(id==="planning")renderPriority();if(id==="dashboard")window.Part2Advanced?.renderDashboard(dashboard,T,getRoster(),window.Part2Insights);
+ if(id==="conversion")renderConversion();if(id==="materials")renderMaterials();
  if(scroll)nav.scrollIntoView({block:"start",behavior:"smooth"});
 }
 function setLanguage(value){
@@ -447,7 +440,9 @@ function setLanguage(value){
  lang.value=locale;
  for(const [id,text] of views)tabButtons[id].textContent=T(text);
  localize(document.body);
+ if(versionInfo){const expanded=versionInfo.open;const replacement=window.Part2Advanced?.createVersionInfo(T);if(replacement){versionInfo.replaceWith(replacement);versionInfo=replacement;versionInfo.open=expanded;}}
  renderPriority();renderConversion();renderMaterials();
+ if(main.dataset.part2View==="dashboard")window.Part2Advanced?.renderDashboard(dashboard,T,getRoster(),window.Part2Insights);
 }
 const obs=new MutationObserver(function(records){
  let rosterChanged=false;
@@ -461,8 +456,9 @@ const obs=new MutationObserver(function(records){
 });
 obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","title","placeholder"]});
 window.addEventListener("storage",function(e){
- if(["gearPlanner","gearPlannerInventoryV1",originalKey].includes(e.key)){
+ if(["gearPlanner","gearPlannerInventoryV1","gearPlannerHistoryV1",originalKey].includes(e.key)){
   if(main.dataset.part2View==="planning")renderPriority();
+  if(main.dataset.part2View==="dashboard")window.Part2Advanced?.renderDashboard(dashboard,T,getRoster(),window.Part2Insights);
   if(main.dataset.part2View==="conversion")renderConversion();
   if(main.dataset.part2View==="materials")renderMaterials();
  }
