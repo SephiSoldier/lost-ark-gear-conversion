@@ -2,7 +2,7 @@
  * Only same-origin GET assets are cached. Never cache OAuth callbacks, API
  * responses, authorization credentials, or non-GET traffic. */
 "use strict";
-const CACHE="gear-planner-offline-v20261214-15";
+const CACHE="gear-planner-offline-v20261214-16";
 const PREFIX="gear-planner-offline-";
 const CORE=[
  "/","/index.html","/manifest.webmanifest",
@@ -28,10 +28,10 @@ const CORE=[
  "/app-pwa.js?v=20261214-1",
  "/gear-visuals.js?v=20261214-2",
  "/i18n-es.js?v=20261214-3",
- "/i18n-multi.js?v=20261214-2",
+ "/i18n-multi.js?v=20261214-3",
  "/part2-official-model.js?v=20261214-1",
  "/part2-next-i18n.js?v=20261214-2",
- "/part2-advanced.js?v=20261214-2",
+ "/part2-advanced.js?v=20261214-3",
  "/part2-experience.js?v=20261214-9",
  "/favicon.svg","/app-icon-192.png","/app-icon-512.png","/apple-touch-icon.png",
  "/gear-icons/weapon.svg","/gear-icons/helmet.svg",
