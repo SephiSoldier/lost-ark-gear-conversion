@@ -330,3 +330,61 @@ input:focus,select:focus,textarea:focus{border-color:#e0bb81}
 @media(prefers-reduced-motion:reduce){
  body{background-attachment:scroll!important}
 }
+
+
+/* Lost Ark Part 2 responsive navigation and analysis */
+#part2-view-tabs{position:sticky;top:8px;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 24px;padding:12px;border:1px solid #947249;border-radius:16px;background:rgba(13,20,31,.97);box-shadow:0 12px 35px #0006;backdrop-filter:blur(16px)}
+#part2-view-tabs .part2-tab-list{display:flex;flex-wrap:wrap;gap:7px;min-width:0}
+#part2-view-tabs .part2-tab{min-height:44px;padding:11px 15px;border:1px solid #584b36;border-radius:10px;color:#dfd3bf;background:#1a2532;font-weight:650;box-shadow:none}
+#part2-view-tabs .part2-tab:hover{background:#2c3540;border-color:#ab895b;color:#fff4db}
+#part2-view-tabs .part2-tab[aria-selected="true"]{background:linear-gradient(145deg,#8c704a,#63452e);border-color:#d6ad70;color:#fff8e9;box-shadow:inset 0 1px 0 #f7d9a55c,0 6px 20px #0005}
+.part2-language{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;color:#e3c18d}
+.part2-language select{min-height:44px;background:#141e2b;color:#f4ead7;border-color:#776042}
+#part2-priority[hidden],#part2-conversion-view[hidden],#part2-materials-view[hidden],#import-section[hidden],#roster-section[hidden]{display:none!important}
+#part2-priority,#part2-conversion-view,#part2-materials-view{margin:18px 0;padding:clamp(16px,2.4vw,27px);border:1px solid #7d6546;border-radius:18px;background:linear-gradient(165deg,rgba(26,35,49,.97),rgba(12,19,30,.97));box-shadow:0 16px 38px #0005}
+.part2-panel-heading h2{margin:.25em 0;font-family:Georgia,"Times New Roman",serif;color:#f6e2ba}
+.part2-panel-heading p{max-width:76ch;color:#d4cbba}
+.part2-kicker{font-size:.77rem;letter-spacing:.13em;color:#e7bc7a!important;font-weight:750}
+.part2-priority-board .part2-board-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:17px 0}
+.part2-board-actions label{font-weight:600;color:#f2e3ca}
+#part2-priority-sort{max-width:290px}
+.part2-priority-list{display:grid;gap:12px;margin-top:12px}
+.part2-priority-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;border:1px solid #4d524e;border-radius:13px;background:linear-gradient(120deg,#1d2937,#152030)}
+.part2-priority-name{min-width:135px;color:#f3e5c7;font-size:1.04rem;overflow-wrap:anywhere}
+.part2-rank{width:32px;height:32px;display:grid;place-items:center;flex-shrink:0;background:#715637;border:1px solid #bd9258;border-radius:50%;font-weight:800;color:#fff1d2}
+.part2-priority-metrics{display:flex;gap:7px;flex-wrap:wrap;flex:1}
+.part2-detail-pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:20px;border:1px solid #556273;background:#26344a;color:#ecedf0;font-size:.81rem;font-variant-numeric:tabular-nums}
+.part2-detail-pill.official{background:#234235;border-color:#5b9b76;color:#d6f1dc}
+.part2-detail-pill.provisional{background:#493c2a;border-color:#96754b;color:#f7d7a4}
+.part2-open{min-height:42px}
+.part2-select-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:15px 0}
+.part2-select-row select{min-width:210px;max-width:100%}
+.part2-original-details{border:1px solid #65543c;border-radius:12px;background:#111b2a;padding:12px 15px;margin:15px 0}
+.part2-original-details > summary{color:#f2e2c6;font-weight:700;cursor:pointer}
+.part2-original-body{padding-top:6px}
+.part2-source-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px;margin:16px 0 4px}
+.part2-source-field{display:flex;flex-direction:column;gap:7px;color:#e8ddc8}
+.part2-source-field input{width:100%;min-width:0}
+.part2-conversion-summary{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.part2-gear-group{margin:18px 0 25px}
+.part2-gear-group h3{margin:0 0 10px;color:#eac48b;font-family:Georgia,serif}
+.part2-gear-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:11px}
+.part2-slot{display:flex;flex-direction:column;gap:8px;background:#101b2c;border:1px solid #504733;border-radius:12px;padding:14px;min-width:0}
+.part2-slot-head{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap}
+.part2-slot-head strong{color:#f2e3c9}
+.part2-slot p{margin:0;color:#d7d0c4}
+.part2-slot .part2-from{font-size:.91rem}
+.part2-level-result{margin:5px 0;display:grid;gap:7px;border-top:1px solid #424738;padding-top:11px}
+.part2-level-result span:first-child{font-size:.8rem;color:#c5b7a2}
+.part2-level-result strong{font-size:1.35rem;color:#e9c68c;font-variant-numeric:tabular-nums}
+.part2-level-result .part2-detail-pill{justify-self:start}
+.part2-slot .part2-rule{display:block;color:#cebfaa;line-height:1.45}
+.part2-caveat{margin:16px 0;padding:11px 14px;border-left:3px solid #d2a66d;background:#302819;color:#eadbc4}
+.part2-official-link{display:inline-block;margin:7px 0 4px;text-decoration:underline;text-underline-offset:3px}
+.part2-material-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px;margin:20px 0}
+.part2-material-card{display:flex;flex-direction:column;gap:9px;padding:17px;background:#142236;border:1px solid #635238;border-radius:13px}
+.part2-material-card small{color:#c7c1b4}
+.part2-material-card strong{font-size:1.45rem;color:#e9c48e;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.part2-material-actions{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:720px){#part2-view-tabs{position:relative;top:auto;flex-wrap:wrap;padding:9px;gap:7px}#part2-view-tabs .part2-tab-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}#part2-view-tabs .part2-tab{font-size:.86rem;padding:10px 6px;text-align:center}#part2-view-tabs .part2-language{width:100%;justify-content:flex-end}.part2-priority-row{align-items:flex-start}.part2-priority-name{min-width:calc(100% - 46px)}.part2-priority-metrics{flex-basis:100%}.part2-open{width:100%}main[data-part2-view="conversion"] #mobile-planner-nav,main[data-part2-view="materials"] #mobile-planner-nav{display:none!important}}
+@media(prefers-reduced-motion:reduce){#part2-view-tabs *{scroll-behavior:auto!important}}
