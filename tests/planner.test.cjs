@@ -301,3 +301,26 @@ test("offline PWA shell, install icons and three-step help are configured",()=>{
  assert.ok(pwa.includes("beforeinstallprompt"));
  assert.ok(pwa.includes('register("/service-worker.js"'));
 });
+
+
+test("official-art fan theme loads local optimized game art and leaves core calculations untouched",()=>{
+ const css=fs.readFileSync(path.join(root,"lost-ark-theme.css"),"utf8");
+ const worker=fs.readFileSync(path.join(root,"service-worker.js"),"utf8");
+ for(const [image,selector] of [
+  ["theme-hero.webp",".site-header"],
+  ["theme-background.webp","body"]
+ ]){
+  const art=fs.readFileSync(path.join(root,image));
+  assert.equal(art.toString("ascii",0,4),"RIFF",image+" must be optimized WebP");
+  assert.equal(art.toString("ascii",8,12),"WEBP");
+  assert.ok(art.length<1200000,"Hero artwork must stay light enough for mobile");
+  assert.ok(css.includes(selector),selector+" should have a theme rule");
+  assert.ok(css.includes(image),"Styles should use the locally bundled "+image);
+  assert.ok(worker.includes('/'+image),"Service worker should make art available offline");
+ }
+ assert.ok(html.includes('href="lost-ark-theme.css?v=20261214-1"'));
+ assert.ok(html.includes('Unofficial community planner'));
+ assert.ok(html.includes('Not endorsed by, sponsored by, or affiliated with Smilegate RPG'));
+ assert.ok(fs.readFileSync(path.join(root,"theme-art-sources.txt"),"utf8").includes("playlostark.com"));
+ assert.ok(css.includes("@media(max-width:600px)"),"Mobile presentation must stay usable");
+});
