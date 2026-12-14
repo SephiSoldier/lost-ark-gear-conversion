@@ -54,6 +54,8 @@ async function run(){
        return [...new Set(texts)].slice(0,160);
      });
      console.log("Spanish remaining English text audit: "+JSON.stringify(left));
+     const untranslated=left.filter(x=>/^(Target Max reached|Equipo original: (Weapon|Helmet|Shoulders|Chestpiece|Pants|Gloves)|Lost Ark Bible OAuth uses the|Unofficial, free fan-made tool by|New gear)$/.test(x));
+     assert.deepEqual(untranslated,[],"Known untranslated areas must no longer appear in Spanish");
    }
    // The explicit language choice is reversible and survives reload.
    await page.locator("#part2-language").selectOption("en");
