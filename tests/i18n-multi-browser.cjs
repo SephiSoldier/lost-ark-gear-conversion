@@ -66,7 +66,9 @@ async function run(){
        if(v.length<3||v.length>300||n.parentElement?.closest("script,style,pre,textarea,code"))continue;
        if(/^(Your |Adjust |Import |Select |Sync |Current |No |All |Material |Roster |Recomm|Honing |Gear |Progress |Change |What |Add |Compare |Estimate |Save |Backup |Please |Open |Read |From |Official |The |You |This |Not |Try |Copy )/.test(v))residual.push(v);
       }
-      const missing=keys.filter(k=>!(k in all[document.documentElement.lang]));
+      const language=document.documentElement.lang;
+      const additions=window.Part2NextTranslations?.dictionaries?.[language]||{};
+      const missing=keys.filter(k=>!(k in all[language])&&!(k in additions));
       return {missingCount:missing.length,missingKeys:missing.slice(0,125),englishResidual:[...new Set(residual)].slice(0,60)};
      });
      console.log("I18N coverage "+lang+": "+JSON.stringify(details));
