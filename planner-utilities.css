@@ -1,0 +1,72 @@
+/* Part 2 planning toolkit: material estimates, priorities, history, sharing, preparation and diagnostics. */
+#shared-build-preview[hidden]{display:none!important}
+#shared-build-preview{border:1px solid #806da6;border-radius:16px;background:linear-gradient(135deg,#253455,#1a293e);padding:17px;margin:17px 0}
+#shared-build-preview .shared-build-card{max-width:100%;margin:0}
+#shared-build-preview .shared-badge{font-size:11px;letter-spacing:.1em;color:#d0b4f0;font-weight:900}
+#shared-build-preview h3{margin:8px 0;color:#eaf3ff;font-size:23px}
+#shared-build-preview p{color:#c3d6ee;line-height:1.55}
+#shared-build-preview .shared-build-gear{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}
+#shared-build-preview .shared-build-gear span{padding:9px 11px;border:1px solid #537197;background:#223a58;border-radius:9px;font-size:12px;font-weight:750;color:#e0e9fa}
+#shared-build-preview button{margin-top:11px;font-size:12px}
+#planner-utility-panel{margin:16px 0;padding:16px;border:1px solid #455e81;border-radius:15px;background:#1a2c44;scroll-margin-top:94px}
+#planner-utility-panel>summary{cursor:pointer;font-size:14px;font-weight:850;color:#d4e8ff}
+#planner-utility-panel>.planner-utility-body{margin:13px 0 0}
+.planner-utility-block{margin:14px 0;display:flex;flex-direction:column;gap:10px}
+#roster .planner-utility-details{padding:12px 14px;border:1px solid #445d7b;border-radius:11px;background:#172b44;box-shadow:none;margin:0}
+#roster .planner-utility-details>summary,.diagnostics-panel>summary{font-size:13px;font-weight:800;cursor:pointer;color:#d6eaff}
+.planner-utility-body{padding-top:13px;min-width:0}
+.planner-note{font-size:11px;line-height:1.55;color:#acbdd6}
+.materials-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:11px 0}
+.materials-input-section{border:1px solid #3b5271;border-radius:12px;background:#13253b;padding:12px;min-width:0}
+.materials-input-section h5{margin:0 0 12px;color:#d9e8fc;font-size:12px}
+.materials-input-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+.materials-input-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.materials-input-field span{font-size:11px;line-height:1.25;color:#becfe5}
+#roster .materials-input-field input{width:100%;min-width:0;min-height:40px;padding:8px 7px;box-sizing:border-box;border-radius:8px;background:#203753;border:1px solid #5b7598;color:#e9f2ff;font-size:13px;font-variant-numeric:tabular-nums}
+.materials-result-title{font-size:12px;font-weight:800;color:#cce2f9;margin:12px 0}
+.material-table,.history-table{width:100%;border-collapse:collapse;min-width:390px}
+.material-table td,.material-table th,.history-table td,.history-table th{border-bottom:1px solid #364d68;padding:9px 11px;text-align:left;font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#cbd9ed}
+.material-table th,.history-table th{font-weight:850;color:#b1c9e6;background:#203450}
+.material-table .material-missing,.material-missing{color:#f5c990!important;font-weight:850}
+.material-table .material-covered,.material-covered{color:#92e0bb!important;font-weight:850}
+#roster .history-summary{color:#a7e5c4;font-size:13px;display:block;margin:4px 0 13px}
+#roster .planner-sharing-tools{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:5px 0}
+#roster .planner-sharing-tools button{min-height:42px;font-size:12px;background:#334675;border:1px solid #6c8bc3}
+#roster .planner-share-note{color:#a8bedb;font-size:11px;line-height:1.45;flex:1}
+#planner-utility-panel .priority-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+#planner-utility-panel .priority-target-field{display:flex;align-items:center;gap:8px;font-size:12px;color:#b9c9e4;font-weight:800}
+#planner-utility-panel .priority-target-field select{min-width:118px;background:#273f5f;border:1px solid #607c9f;color:#eaf3ff;min-height:40px}
+#planner-utility-panel .priority-roster{display:flex;flex-direction:column;gap:7px;margin:13px 0}
+#planner-utility-panel .priority-character{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid #455c7b;border-radius:10px;background:#213651;min-width:0}
+#planner-utility-panel .priority-number{display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border:1px solid #b78e58;border-radius:8px;background:#4b4030;color:#f5daac;font-weight:900}
+#planner-utility-panel .priority-copy{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0}
+#planner-utility-panel .priority-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#e8f3ff}
+#planner-utility-panel .priority-copy small{color:#b4cbe7;font-size:11px}
+#planner-utility-panel .priority-levels{white-space:nowrap;font-size:11px;color:#dce7f8;font-weight:800}
+#planner-utility-panel .priority-character button{font-size:11px;min-height:35px;padding:6px 12px}
+#planner-utility-panel .planner-checklist{margin:20px 0 16px;padding:14px;background:#142b41;border:1px solid #415d7e;border-radius:12px}
+#planner-utility-panel .planner-checklist h4{margin:0 0 7px;font-size:15px;color:#e5f1ff}
+#planner-utility-panel .planner-checklist-progress{font-size:12px;font-weight:750;color:#9be0c1;margin:0 0 12px}
+#planner-utility-panel .checklist-item{display:flex;align-items:flex-start;gap:10px;padding:9px 3px;border-top:1px solid rgba(126,161,205,.14);cursor:pointer;font-size:12px;line-height:1.5;color:#c7d8f1}
+#planner-utility-panel .checklist-item input{width:17px;height:17px;min-width:17px;accent-color:#74c9a5;margin:1px 0 0;padding:0}
+#planner-utility-panel .planner-official-link{display:inline-block;margin-top:12px;font-size:12px;color:#c0dcfd;text-decoration:underline;text-underline-offset:2px}
+#planner-utility-panel .diagnostics-panel{border:1px solid #5b6d84;border-radius:12px;background:#182b43;padding:13px}
+#planner-utility-panel .diagnostic-text-field{display:flex;flex-direction:column;gap:8px;font-size:12px;font-weight:750;color:#d3e2f5}
+#planner-utility-panel .diagnostic-text-field textarea{width:100%;max-width:100%;box-sizing:border-box;min-height:87px;background:#142840;border:1px solid #567494;border-radius:9px;padding:10px;color:#eaf3fd;resize:vertical;font:inherit;font-size:12px}
+#planner-utility-panel .diagnostics-panel button{margin-top:10px;font-size:12px}
+@media(max-width:850px){
+ .materials-config{grid-template-columns:minmax(0,1fr)}
+ .materials-input-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ #planner-utility-panel{padding:12px}
+ #planner-utility-panel .priority-character{gap:7px;padding:8px}
+ #planner-utility-panel .priority-levels{font-size:10px}
+ #planner-utility-panel .priority-character button{font-size:10px;padding:5px 7px}
+ #roster .planner-utility-details{padding:11px}
+ .material-table,.history-table{min-width:355px}
+}
+@media(max-width:390px){
+ .materials-input-grid{grid-template-columns:minmax(0,1fr)}
+ #planner-utility-panel .priority-number{display:none}
+}
