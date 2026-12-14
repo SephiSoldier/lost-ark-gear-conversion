@@ -19,7 +19,7 @@ async function run(){
  try{
    const page=await browser.newPage({viewport:{width:1440,height:900},acceptDownloads:true});
    page.on("pageerror",error=>errors.push(String(error)));
-   await page.addInitScript(data=>localStorage.setItem("gearPlanner",JSON.stringify(data)),characters);
+   await page.addInitScript(data=>{if(!localStorage.getItem("gearPlanner"))localStorage.setItem("gearPlanner",JSON.stringify(data))},characters);
    const response=await page.goto(ORIGIN+"?utm_source=chatgpt.com&utm_campaign=shared&keep=ok#planner",{waitUntil:"load"});
    assert.equal(response.status(),200);
    assert.equal(new URL(page.url()).searchParams.has("utm_source"),false,"Remove chat-provided tracking source from browser address bar");
