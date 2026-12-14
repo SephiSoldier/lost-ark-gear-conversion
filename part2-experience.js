@@ -187,7 +187,8 @@ const STRINGS={
 Object.assign(STRINGS,window.GearPlannerSpanish?.translations||{});
 function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1")||"en";}catch{return "en";}}
 let locale=localeInitial()==="es"?"es":"en";const origins=new WeakMap();
-const englishSource=s=>window.GearPlannerSpanish?.english?.(s)||s;
+const englishLookup=new Map(Object.entries(STRINGS).map(([en,es])=>[es,en]));
+const englishSource=s=>englishLookup.get(s)||window.GearPlannerSpanish?.english?.(s)||s;
 function T(s){return locale==="es"?(window.GearPlannerSpanish?.translate?.(s)||STRINGS[s]||s):s;}
 // Dialog text is generated outside the DOM observer: translate it at the moment it appears.
 const nativeConfirm=window.confirm.bind(window),nativeAlert=window.alert.bind(window),nativePrompt=window.prompt.bind(window);
