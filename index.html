@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"><link rel="stylesheet" href="bible-sync.css?v=20261210-1"><link rel="stylesheet" href="conversion-lab.css?v=20261214-1"></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"><link rel="stylesheet" href="bible-sync.css?v=20261210-1"><link rel="stylesheet" href="conversion-lab.css?v=20261214-2"><link rel="stylesheet" href="planner-utilities.css?v=20261214-1"></head><body><main>
 <div id="floating-character-bar" class="floating-character-bar" hidden aria-label="Currently selected character">
   <span id="floating-class-icon" class="floating-class-icon" aria-hidden="true">LA</span>
   <div class="floating-character-copy">
@@ -99,9 +99,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <header class="site-header">
   <div class="brand-line"><div class="brand-sigil" aria-hidden="true">✦</div><div><span class="brand-eyebrow">Part 2 gear planning tools</span><h1>Lost Ark · Gear Conversion Planner</h1></div></div>
   <div class="row"><span class="site-credit">Created by <strong>SephiSoldier</strong></span><a class="discord" href="https://discord.gg/pDYjwgfNkH" target="_blank" rel="noopener noreferrer">💬 Join our Discord</a></div>
-  <p class="site-subtitle">Import your characters, see their estimated gear conversion, and find the next upgrade without scrolling through every alt.</p>
+  <p class="site-subtitle">Import your characters, explore their 16-slot conversion, simulate honing upgrades, and plan your alts without changing saved gear.</p>
   <div class="workflow" aria-label="How it works"><span>1 · Import roster</span><span>2 · Choose a character &amp; plan upgrades</span></div>
 </header>
+<div id="shared-build-preview" hidden aria-label="Read-only shared character build"></div>
 <section id="import-section">
   <div class="section-heading"><span class="section-number">01</span><h2>Import from Lost Ark Bible</h2></div>
   <p class="section-intro">Sync your saved characters and equipment with one click. You can also add characters manually below.</p>
@@ -127,6 +128,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
       <option value="">No characters imported</option>
     </select>
   </div>
+  <details id="planner-utility-panel"><summary>Part 2 toolkit · Priority &amp; checklist</summary></details>
   <div class="workspace">
     <aside class="roster-sidebar" id="roster-sidebar" aria-label="Choose a character">
       <div class="roster-sidebar-head"><h3>Your characters</h3><span class="roster-count" id="roster-count">0</span></div>
@@ -164,9 +166,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   <button type="button" data-jump="gear" aria-label="Open gear comparison"><span aria-hidden="true">⚒</span>Gear</button>
 </nav>
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
-<p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
+<p>Part 2 creates 16 gear slots. Six new item levels derive from the existing weapon and two derive from each armor piece. The slot mapping is described in the official announcement; the honing-to-converted-ilvl lookup remains an unofficial estimate and may change. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="bible-connection.js?v=20261210-2"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261210-4"></script><script src="dashboard-extras.js?v=20261210-3"></script><script src="conversion-lab.js?v=20261214-1"></script><script>
+</main><script src="bible-connection.js?v=20261210-2"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261210-4"></script><script src="dashboard-extras.js?v=20261210-3"></script><script src="conversion-lab.js?v=20261214-2"></script><script src="planner-utilities.js?v=20261214-1"></script><script>
 (()=>{'use strict';
 // A link opened from a chat or social network may contain tracking query parameters.
 // Strip those from the browser address bar without a reload, while keeping OAuth
@@ -293,6 +295,9 @@ function render(){
   });
   save();
   if(enhancements)enhancements.render();
+  window.PlannerUtilities?.render(roster,{avg,fmt,selectedTarget,plan,names,level,
+    selectCharacter:name=>{activeCharacterName=name;activeRosterFilter='all';$('#roster-search').value='';updateRosterNavigator();document.querySelector('#roster > .character-card:not([hidden])')?.scrollIntoView({block:'start',behavior:'smooth'})}
+  });
   updateRosterNavigator();
 }
 
