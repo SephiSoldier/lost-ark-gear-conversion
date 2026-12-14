@@ -17,6 +17,9 @@ test("all 16 slots have the official origin and separate honing rules",()=>{
  for(let i=1;i<=5;i++)assert.equal(api.slots.filter(x=>x.source===i).length,2);
  assert.equal(api.slots.find(x=>x.id==="vambraces").rule,"vambraces");
  assert.equal(api.slots.find(x=>x.id==="belt").rule,"belt");
+ assert.equal(api.slots.find(x=>x.id==="belt").sourceVerified,true);
+ assert.equal(api.slots.find(x=>x.id==="necklace").sourceVerified,false);
+ assert.equal(api.slots.filter(x=>x.sourceVerified).length,11);
  assert.equal(api.slots.find(x=>x.id==="helm").rule,"carry");
 });
 test("official Tier 4 grade/refine table covers the announced special jumps",()=>{
