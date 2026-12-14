@@ -192,6 +192,19 @@ test("public social preview is a 1200x630 PNG with crawler-ready metadata",()=>{
 });
 
 
+test("fresh Discord share URL uses a distinct cache key and corrected image, then redirects humans",()=>{
+ const share=fs.readFileSync(path.join(root,"share-v2.html"),"utf8");
+ const head=share.split("</head>")[0];
+ const base="https://lost-ark-gear-conversion-planner.onrender.com/";
+ assert.ok(head.includes('property="og:url" content="'+base+'share-v2.html"'),"Shared page must have a distinct canonical OG key");
+ assert.ok(head.includes('property="og:image" content="'+base+'social-preview-v2.png"'),"Discord must see the corrected image");
+ assert.ok(head.includes('name="twitter:image" content="'+base+'social-preview-v2.png"'),"X should use the same corrected artwork");
+ assert.ok(head.includes('property="og:image:width" content="1200"'));
+ assert.ok(head.includes('property="og:image:height" content="630"'));
+ assert.ok(share.includes('window.location.replace("'+base+'")'),"Opening the shared page should take humans to the planner");
+});
+
+
 test("16-slot Part 2 conversion traces six weapon and two per armor source",()=>{
  const source=fs.readFileSync(path.join(root,"conversion-lab.js"),"utf8");
  const window={};vm.runInNewContext(source,{window,Map,Array,Number,String,Error,Math});
