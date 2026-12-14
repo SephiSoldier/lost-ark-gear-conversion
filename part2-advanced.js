@@ -86,7 +86,7 @@ function createVersionInfo(T){
  const content=e("div","part2-version-content");
  const p=e("p","",T("Official rules reviewed")+": "+m.lastVerified+" · "+T("Announcement published")+": "+m.rulesPublication);content.append(p);
  content.append(e("p","",T("Part 2 launch date is not confirmed. Published rules may change, and the original planner average remains an estimate.")));
- const list=e("ul");for(const line of ["Official ilvl bands for Tiers 1–4","Six weapon-derived gear slots and five armor replacements","Sidereal and unconfirmed accessory mapping safeguards","Roster dashboard, improved translations, and version history"]){list.append(e("li","",T(line)));}
+ const list=e("ul");for(const line of ["Official ilvl bands for Tiers 1–4","Six weapon-derived gear slots and five armor replacements","Confirmed accessory sources and Sidereal conversion safeguards","Roster dashboard, improved translations, and version history"]){list.append(e("li","",T(line)));}
  content.append(e("h4","",T("What's new in this version")),list);
  const link=e("a","",T("Read official Part 2 announcement"));link.href=m.sourceUrl;link.rel="noopener noreferrer";link.target="_blank";content.append(link);
  details.append(content);return details;
