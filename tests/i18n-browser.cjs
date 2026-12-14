@@ -39,7 +39,7 @@ async function run(){
    assert.equal(await page.locator("#part2-conversion-view h2").textContent(),"Detalles de conversión de las 16 piezas");
    assert.equal(await page.locator(".part2-slot").count(),16);
    await page.locator(".part2-original-details > summary").click();
-   assert.match(await page.locator(".part2-original-body p").textContent(),/Introduce el nivel de objeto real/);
+   assert.match(await page.locator(".part2-original-body > p").textContent(),/Introduce el nivel de objeto real/);
    await page.locator("#part2-tab-materials").click();
    assert.match(await page.locator("#part2-materials-view h2").textContent(),/inventario disponible/);
    if(viewport.width===1440){
