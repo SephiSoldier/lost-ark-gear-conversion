@@ -2,6 +2,7 @@
 'use strict';
 window.GearPlannerExtensions=function(ctx){
   const $=q=>document.querySelector(q);
+  const LT=t=>window.GearPlannerI18n?.translate?.(String(t))??String(t);
   const el=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n};
   const add=(parent,...nodes)=>{nodes.forEach(x=>parent.append(x));return parent};
   const num=v=>Math.min(1e9,Math.max(0,Number(v)||0));
@@ -151,7 +152,7 @@ window.GearPlannerExtensions=function(ctx){
       'https://lost-ark-gear-conversion-planner.onrender.com/',
       'Unofficial estimate; verify against the in-game conversion.'
     ];
-    return lines.join('\n');
+    return lines.map(LT).join('\n');
   }
   function discordPlan(c){
     if(!validLevels(c.levels))return '';
@@ -167,7 +168,7 @@ window.GearPlannerExtensions=function(ctx){
     }else lines.push('**No upgrades needed**');
     lines.push('https://lost-ark-gear-conversion-planner.onrender.com/');
     lines.push('*Unofficial conversion estimate; verify in-game.*');
-    return lines.join('\n');
+    return lines.map(LT).join('\n');
   }
   async function copyDiscordPlan(c,button){
     const text=discordPlan(c),original=button.textContent;
@@ -197,9 +198,9 @@ window.GearPlannerExtensions=function(ctx){
     const write=(text,x,y,size,color,weight='500',maxWidth)=>{
       g.fillStyle=color;g.textBaseline='alphabetic';g.font=weight+' '+size+'px system-ui,Arial,sans-serif';
       if(maxWidth){
-        let t=String(text);while(t.length>4&&g.measureText(t).width>maxWidth)t=t.slice(0,-2)+'…';
+        let t=LT(text);while(t.length>4&&g.measureText(t).width>maxWidth)t=t.slice(0,-2)+'…';
         g.fillText(t,x,y);
-      }else g.fillText(String(text),x,y);
+      }else g.fillText(LT(text),x,y);
     };
     const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#142743');bg.addColorStop(.58,'#101d31');bg.addColorStop(1,'#0b1727');
     g.fillStyle=bg;g.fillRect(0,0,W,H);
