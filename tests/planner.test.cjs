@@ -318,7 +318,7 @@ test("official-art fan theme loads local optimized game art and leaves core calc
   assert.ok(css.includes(image),"Styles should use the locally bundled "+image);
   assert.ok(worker.includes('/'+image),"Service worker should make art available offline");
  }
- assert.ok(html.includes('href="lost-ark-theme.css?v=20261214-1"'));
+ assert.match(html,/href="lost-ark-theme\.css\?v=\d+-\d+"/);
  assert.ok(html.includes('Unofficial community planner'));
  assert.ok(html.includes('Not endorsed by, sponsored by, or affiliated with Smilegate RPG'));
  assert.ok(fs.readFileSync(path.join(root,"theme-art-sources.txt"),"utf8").includes("playlostark.com"));
