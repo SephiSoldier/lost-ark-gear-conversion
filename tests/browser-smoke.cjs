@@ -28,6 +28,16 @@ async function run(){
    assert.equal(new URL(page.url()).hash,"#planner","Preserve navigation fragment");
    await page.locator("#roster > .character-card").first().waitFor();
    assert.equal(await page.locator("#roster > .character-card").count(),3,"All characters should render");
+   const themedHero=await page.locator(".site-header").evaluate(node=>getComputedStyle(node).backgroundImage);
+   const themedPage=await page.locator("body").evaluate(node=>getComputedStyle(node).backgroundImage);
+   assert.match(themedHero,/theme-hero\.webp/,"Official hero art must be used by the new theme");
+   assert.match(themedPage,/theme-background\.webp/,"The official background image should be present");
+   assert.match(await page.locator(".theme-footer").textContent(),/Unofficial, free fan-made tool/);
+   for(const asset of ["theme-hero.webp","theme-background.webp"]){
+     const result=await page.request.get(ORIGIN+asset);
+     assert.equal(result.status(),200,"Missing game art "+asset);
+     assert.match(result.headers()["content-type"]||"",/image\/webp/,"Optimized fan art should be served as WebP");
+   }
    assert.equal(await page.locator("#roster-switcher .roster-nav-row").count(),3,"Every character should have a favorite control");
    await page.locator("#how-to-use > summary").click();
    assert.equal(await page.locator("#how-to-use .quick-guide-body ol li").count(),3,"Help should contain just three steps");
