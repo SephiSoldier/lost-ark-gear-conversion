@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"><link rel="stylesheet" href="bible-sync.css?v=20261210-1"></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"><link rel="stylesheet" href="bible-sync.css?v=20261210-1"><link rel="stylesheet" href="conversion-lab.css?v=20261214-1"></head><body><main>
 <div id="floating-character-bar" class="floating-character-bar" hidden aria-label="Currently selected character">
   <span id="floating-class-icon" class="floating-class-icon" aria-hidden="true">LA</span>
   <div class="floating-character-copy">
@@ -166,7 +166,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <details id="about-section"><summary>About the conversion and assumptions</summary><div class="about-body"><div class="scroll"><table id="table"></table></div>
 <p>Conversion based on individual pieces. The current estimator weighs the weapon as 6 out of 16 new slots, each armor piece as 2. This formula has not been officially confirmed. The next target is the next 5-ilvl milestone above your estimated converted ilvl (up to 1815). Recommendations minimize successful honing levels, not costs.</p>
 <a href="https://www.playlostark.com/en-gb/news/articles/part-2-changes-gear-growth-systems" target="_blank" rel="noopener noreferrer">Official Lost Ark announcement</a></div></details>
-</main><script src="bible-connection.js?v=20261210-2"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261210-4"></script><script src="dashboard-extras.js?v=20261210-3"></script><script>
+</main><script src="bible-connection.js?v=20261210-2"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261210-4"></script><script src="dashboard-extras.js?v=20261210-3"></script><script src="conversion-lab.js?v=20261214-1"></script><script>
 (()=>{'use strict';
 // A link opened from a chat or social network may contain tracking query parameters.
 // Strip those from the browser address bar without a reload, while keeping OAuth
@@ -288,6 +288,7 @@ function render(){
     editor.ontoggle=()=>{if(editor.isConnected)c.editorOpen=editor.open};
     s.append(editor);
     window.GearDashboard?.decorateCharacter(s,c,{avg,fmt,selectedTarget,plan,names,level,iconForClass});
+    window.GearConversionLab?.decorateCharacter(s,c,{avg,fmt,selectedTarget,plan,names,level,iconForClass});
     root.append(s)
   });
   save();
