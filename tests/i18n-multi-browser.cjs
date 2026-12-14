@@ -5,9 +5,9 @@ const {chromium}=require("playwright");
 const ORIGIN="http://127.0.0.1:4173/";
 const seed=[{name:"Maxhero",classId:"Gunlancer",levels:[25,25,25,25,25,25],targetMode:"auto",currentIlvl:1815}];
 const cases={
- fr:{tabs:["Mes personnages","Conversion de l'équipement","Planificateur d'améliorations","Matériaux"],title:"Conversion maximale prise en charge atteinte",saved:"ÉQUIPEMENT ENREGISTRÉ",progress:"PROGRESSION DE LA CONVERSION",recommended:"PLAN D'AFFINAGE RECOMMANDÉ",inventory:"Votre inventaire disponible",slot:"Détails de conversion des 16 emplacements",interactive:"Interactif",help:"Ajustez l'une des six pièces",panel:"Choisir un personnage et planifier les améliorations"},
- de:{tabs:["Meine Charaktere","Ausrüstungsumwandlung","Verbesserungsplaner","Materialien"],title:"Maximale unterstützte Umwandlung erreicht",saved:"GESPEICHERTE AUSRÜSTUNG",progress:"UMWANDLUNGSFORTSCHRITT",recommended:"EMPFOHLENER AUFWERTUNGSPLAN",inventory:"Dein verfügbarer Vorrat",slot:"Details zur Umwandlung der 16 Plätze",interactive:"Interaktiv",help:"Passe eines der sechs ursprünglichen Ausrüstungsteile an",panel:"Charakter wählen und Verbesserungen planen"},
- pl:{tabs:["Moje postacie","Konwersja wyposażenia","Planer ulepszeń","Materiały"],title:"Osiągnięto maksymalną obsługiwaną konwersję",saved:"ZAPISANE WYPOSAŻENIE",progress:"POSTĘP KONWERSJI",recommended:"ZALECANY PLAN ULEPSZEŃ",inventory:"Twoje dostępne zasoby",slot:"Szczegóły konwersji 16 slotów",interactive:"Interaktywne",help:"Zmień dowolny z sześciu przedmiotów źródłowych",panel:"Wybierz postać i zaplanuj ulepszenia"}
+ fr:{tabs:["Mes personnages","Tableau de bord","Conversion de l'équipement","Planificateur d'améliorations","Matériaux"],title:"Conversion maximale prise en charge atteinte",saved:"ÉQUIPEMENT ENREGISTRÉ",progress:"PROGRESSION DE LA CONVERSION",recommended:"PLAN D'AFFINAGE RECOMMANDÉ",inventory:"Votre inventaire disponible",slot:"Détails de conversion des 16 emplacements",interactive:"Interactif",help:"Ajustez l'une des six pièces",panel:"Choisir un personnage et planifier les améliorations"},
+ de:{tabs:["Meine Charaktere","Übersicht","Ausrüstungsumwandlung","Verbesserungsplaner","Materialien"],title:"Maximale unterstützte Umwandlung erreicht",saved:"GESPEICHERTE AUSRÜSTUNG",progress:"UMWANDLUNGSFORTSCHRITT",recommended:"EMPFOHLENER AUFWERTUNGSPLAN",inventory:"Dein verfügbarer Vorrat",slot:"Details zur Umwandlung der 16 Plätze",interactive:"Interaktiv",help:"Passe eines der sechs ursprünglichen Ausrüstungsteile an",panel:"Charakter wählen und Verbesserungen planen"},
+ pl:{tabs:["Moje postacie","Panel postępów","Konwersja wyposażenia","Planer ulepszeń","Materiały"],title:"Osiągnięto maksymalną obsługiwaną konwersję",saved:"ZAPISANE WYPOSAŻENIE",progress:"POSTĘP KONWERSJI",recommended:"ZALECANY PLAN ULEPSZEŃ",inventory:"Twoje dostępne zasoby",slot:"Szczegóły konwersji 16 slotów",interactive:"Interaktywne",help:"Zmień dowolny z sześciu przedmiotów źródłowych",panel:"Wybierz postać i zaplanuj ulepszenia"}
 };
 async function run(){
  const browser=await chromium.launch({headless:true});
@@ -24,9 +24,13 @@ async function run(){
     assert.equal(await page.locator("#part2-language").inputValue(),lang);
     assert.equal(await page.evaluate(()=>document.documentElement.lang),lang);
     assert.equal(await page.locator("#part2-language option").count(),5);
-    for(const [i,id] of ["roster","conversion","planning","materials"].entries())
+    for(const [i,id] of ["roster","dashboard","conversion","planning","materials"].entries())
      assert.equal(await page.locator("#part2-tab-"+id).textContent(),expected.tabs[i],lang+": "+id);
     assert.equal(await page.locator("#roster-section h2").textContent(),expected.panel);
+    await page.locator("#part2-tab-dashboard").click();
+    assert.equal(await page.locator(".part2-dashboard-metric").count(),4);
+    assert.equal(await page.locator(".part2-dashboard-row").count(),1);
+    await page.locator("#part2-tab-roster").click();
     assert.ok(!(await page.locator(".site-subtitle").textContent()).startsWith("Import your characters"),lang+": translated site introduction");
     assert.ok(!(await page.locator("footer").textContent()).includes("Unofficial, free fan-made tool"),lang+": translated copyright footer");
     await page.locator("#part2-tab-planning").click();
