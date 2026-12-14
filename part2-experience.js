@@ -177,9 +177,16 @@ function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1"
 const supportedLocales=new Set(["en","es","fr","de","pl"]);
 let locale=supportedLocales.has(localeInitial())?localeInitial():"en";const origins=new WeakMap();
 const englishLookup=new Map(Object.entries(STRINGS).map(([en,es])=>[es,en]));
-const englishSource=s=>englishLookup.get(s)||window.GearPlannerSpanish?.english?.(s)||window.GearPlannerAdditionalLanguages?.english?.(locale,s)||s;
+const englishSource=s=>{
+ const known=englishLookup.get(s)||window.Part2NextTranslations?.english?.(s)||window.GearPlannerSpanish?.english?.(s);
+ if(known&&known!==s)return known;
+ for(const lc of ["fr","de","pl"]){const en=window.GearPlannerAdditionalLanguages?.english?.(lc,s);if(en&&en!==s)return en;}
+ return s;
+};
 function T(s){
  if(locale==="en")return s;
+ const extra=window.Part2NextTranslations?.translate?.(locale,s);
+ if(extra!==null&&extra!==undefined)return extra;
  if(locale==="es")return Object.prototype.hasOwnProperty.call(STRINGS,s)?STRINGS[s]:(window.GearPlannerSpanish?.translate?.(s)||s);
  return window.GearPlannerAdditionalLanguages?.translate?.(locale,s)||s;
 }
