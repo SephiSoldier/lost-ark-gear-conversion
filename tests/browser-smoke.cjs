@@ -31,6 +31,26 @@ async function run(){
    assert.equal(await page.locator("#planner-overview .milestone-summary").count(),3,"Three milestone cards expected");
    assert.equal(await page.locator("#roster .gear-slot").count(),18,"Each character should show six equipment slots");
    assert.equal(await page.locator("#roster .gear-tooltip").count(),18,"Each slot should have a help tooltip");
+   assert.equal(await page.locator("#roster .conversion-lab").count(),3,"Each character should have a Part 2 conversion view");
+   assert.equal(await page.locator("#roster .conversion-slot-panels .conversion-slot").count(),48,"Sixteen converted slots per character");
+   const baseline=await page.locator('#roster > .character-card:not([hidden]) .conversion-lab-avg strong').textContent();
+   assert.match(baseline,/1790/);
+   await page.locator('#roster > .character-card:not([hidden]) .what-if-lab > summary').click();
+   await page.locator('#roster > .character-card:not([hidden]) .what-if-select').first().selectOption("22");
+   const simulated=await page.locator('#roster > .character-card:not([hidden]) .what-if-result-metric.highlighted strong').textContent();
+   assert.match(simulated,/1791\.88/,"Six weapon-derived slots should each reflect the simulated upgrade");
+   assert.equal(await page.locator('#roster > .character-card:not([hidden]) .what-if-conversion-grid .conversion-slot.improved').count(),6);
+   const stillSaved=await page.evaluate(()=>JSON.parse(localStorage.getItem('gearPlanner'))[0].levels[0]);
+   assert.equal(stillSaved,21,"What-if editing must never change persisted gear");
+   await page.locator('#roster > .character-card:not([hidden]) .what-if-reset').click();
+   assert.match(await page.locator('#roster > .character-card:not([hidden]) .what-if-result-metric.highlighted strong').textContent(),/1790/);
+   await page.locator('#roster > .character-card:not([hidden]) .materials-planner > summary').click();
+   assert.equal(await page.locator('#roster > .character-card:not([hidden]) .materials-input-field input').count(),13);
+   await page.locator('#planner-utility-panel > summary').click();
+   assert.equal(await page.locator('#planner-utility-panel .checklist-item').count(),7);
+   await page.locator('#planner-utility-panel .checklist-item input').first().check();
+   assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('gearPlannerChecklistV1')).sync));
+   assert.equal(await page.locator('#roster > .character-card:not([hidden]) .share-build').count(),1);
 
    // Compare alts by target and navigate back to a character.
    await page.locator("#roster-compare > summary").click();
@@ -99,6 +119,17 @@ async function run(){
      }
      assert.ok(overflow<=12,"Unexpected horizontal page overflow at "+width+"px: "+overflow+"px");
    }
+   const link=await page.evaluate(()=>{
+     const data=JSON.parse(localStorage.getItem('gearPlanner'));
+     return window.PlannerUtilities.sharedURL(data[0]);
+   });
+   const visitor=await browser.newContext({viewport:{width:1280,height:800}});
+   const preview=await visitor.newPage();
+   await preview.goto(link,{waitUntil:"load"});
+   assert.equal(await preview.locator('#shared-build-preview').isVisible(),true);
+   assert.equal(await preview.locator('#shared-build-preview .shared-build-gear span').count(),6);
+   assert.equal(await preview.locator('#roster > .character-card').count(),0,"Shared links must never import a roster automatically");
+   await visitor.close();
    assert.deepEqual(errors,[],"Browser JavaScript errors");
    console.log("Browser smoke tests passed at 1440, 800 and 390px.");
  }finally{await browser.close()}
