@@ -18,6 +18,7 @@ function sanitizeCharacter(c){
    classId:safeText(c.classId,80)||null,
    region:safeText(c.region,20)||null,
    manualEdits:c.manualEdits===true,
+   favorite:c.favorite===true,
    editorOpen:false
  };
  const current=optionalNumber(c.currentIlvl,1,3000);if(current!==null)clean.currentIlvl=current;
