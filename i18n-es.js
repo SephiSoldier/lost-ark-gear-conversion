@@ -425,6 +425,9 @@ Object.assign(D,{
 "Edit gear":"Editar equipo",
 "New gear level":"Nuevo nivel de equipo"
 });
+Object.assign(D,{
+"Existing Vambraces honing carries over separately; it is not the weapon honing.":"El honing anterior de los brazales se conserva por separado; no es el nivel de mejora del arma."
+});
 const exact=s=>Object.prototype.hasOwnProperty.call(D,s)?D[s]:null;
 const rules=[
  [/^(\d+) slots$/,m=>m[1]+" espacios"],
@@ -548,6 +551,9 @@ rules.unshift(
  [/^Select a character to view (.+)$/,m=>"Selecciona un personaje para ver "+m[1]],
  [/^Max supported \((\d+)\)$/,m=>"Máximo admitido ("+m[1]+")"],
  [/^Tier (\d+) · (.+) · Refine (\d+)$/,m=>"Nivel "+m[1]+" · "+translate(m[2])+" · Refinamiento "+m[3]]
+);
+rules.unshift(
+ [/^(Equipo original|Original gear|Origen supuesto|Assumed source): (Weapon|Helmet|Shoulders|Chestpiece|Pants|Gloves) \(\+(\d+)\)$/,m=>(m[1]==="Assumed source"||m[1]==="Origen supuesto"?"Origen supuesto":"Equipo original")+": "+translate(m[2])+" (+"+m[3]+")"]
 );
 function translate(value){
  const s=String(value??"");if(!s.trim())return s;
