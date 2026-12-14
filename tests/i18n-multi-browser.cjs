@@ -27,6 +27,8 @@ async function run(){
     for(const [i,id] of ["roster","conversion","planning","materials"].entries())
      assert.equal(await page.locator("#part2-tab-"+id).textContent(),expected.tabs[i],lang+": "+id);
     assert.equal(await page.locator("#roster-section h2").textContent(),expected.panel);
+    assert.ok(!(await page.locator(".site-subtitle").textContent()).startsWith("Import your characters"),lang+": translated site introduction");
+    assert.ok(!(await page.locator("footer").textContent()).includes("Unofficial, free fan-made tool"),lang+": translated copyright footer");
     await page.locator("#part2-tab-planning").click();
     const hero=page.locator("#roster > .character-card:not([hidden])");
     assert.equal(await hero.locator(".plan-title").textContent(),expected.title);
