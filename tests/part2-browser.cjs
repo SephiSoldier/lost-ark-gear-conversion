@@ -12,10 +12,13 @@ async function run(){
  const browser=await chromium.launch({headless:true});
  try{
   for(const width of [1440,800,390]){
-   const page=await browser.newPage({viewport:{width,height:900}});
+   const page=await browser.newPage({viewport:{width,height:900},locale:"es-ES"});
    const errors=[];page.on("pageerror",e=>errors.push(String(e)));
-   await page.addInitScript(data=>{localStorage.setItem("gearPlanner",JSON.stringify(data));localStorage.setItem("gearPlannerLanguageV1","en");},seed);
+   await page.addInitScript(data=>{localStorage.setItem("gearPlanner",JSON.stringify(data));},seed);
    await page.goto(ORIGIN,{waitUntil:"load"});
+   assert.equal(await page.locator("#part2-language").inputValue(),"en","English is the default even when the browser locale is Spanish");
+   assert.equal(await page.evaluate(()=>document.documentElement.lang),"en");
+   assert.equal(await page.locator("#part2-tab-roster").textContent(),"My Roster");
    assert.equal(await page.locator("#part2-view-tabs [role=tab]").count(),4);
    assert.equal(await page.locator("#import-section").isVisible(),true);
    assert.equal(await page.locator("#roster > .character-card").count(),2);
@@ -37,6 +40,9 @@ async function run(){
    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("gearPlannerOriginalItemLevelsV1"))[":lancer"][0]),1775);
    await page.locator("#part2-language").selectOption("es");
    assert.equal(await page.locator("#part2-tab-conversion").textContent(),"Conversión de equipo");
+   await page.reload({waitUntil:"load"});
+   assert.equal(await page.locator("#part2-language").inputValue(),"es","Explicit Spanish selection should persist");
+   await page.locator("#part2-tab-conversion").click();
    assert.equal(await page.locator("#part2-conversion-view h2").textContent(),"Detalles de conversión de las 16 piezas");
    assert.equal(await page.locator(".part2-slot").count(),16);
    await page.locator("#part2-tab-materials").click();
