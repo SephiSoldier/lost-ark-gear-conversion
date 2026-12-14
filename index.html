@@ -86,7 +86,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #planner-costs .cost-field input{width:100%;margin-top:5px}
 #roster .probability-main .compare-table{min-width:500px}
 @media(max-width:610px){#planner-costs .probability-fields{grid-template-columns:1fr}#roster .probability-main{padding:10px}}
-</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"><link rel="stylesheet" href="bible-sync.css?v=20261210-1"><link rel="stylesheet" href="conversion-lab.css?v=20261214-2"><link rel="stylesheet" href="planner-utilities.css?v=20261214-1"><link rel="stylesheet" href="quality-of-life.css?v=20261214-1"><link rel="stylesheet" href="lost-ark-theme.css?v=20261214-3"><link rel="preload" as="image" type="image/webp" href="theme-hero.webp" fetchpriority="high"></head><body><main>
+</style><link rel="stylesheet" href="visual-refresh.css?v=20261210-8"><link rel="stylesheet" href="dashboard-polish.css?v=20261210-1"><link rel="stylesheet" href="experience-upgrade.css?v=20261210-1"><link rel="stylesheet" href="final-touches.css?v=20261210-1"><link rel="stylesheet" href="roster-tools.css?v=20261210-2"><link rel="stylesheet" href="bible-sync.css?v=20261210-1"><link rel="stylesheet" href="conversion-lab.css?v=20261214-2"><link rel="stylesheet" href="planner-utilities.css?v=20261214-1"><link rel="stylesheet" href="quality-of-life.css?v=20261214-1"><link rel="stylesheet" href="lost-ark-theme.css?v=20261214-3"><link rel="stylesheet" href="gear-visuals.css?v=20261214-1"><link rel="preload" as="image" type="image/webp" href="theme-hero.webp" fetchpriority="high"></head><body><main>
 <div id="floating-character-bar" class="floating-character-bar" hidden aria-label="Currently selected character">
   <span id="floating-class-icon" class="floating-class-icon" aria-hidden="true">LA</span>
   <div class="floating-character-copy">
@@ -194,7 +194,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 <footer class="theme-footer">
   <strong>Made for adventurers of Arkesia</strong>
   <small>Unofficial, free fan-made tool by SephiSoldier. Not endorsed by, sponsored by, or affiliated with Smilegate RPG or Amazon Games. Lost Ark artwork © Smilegate RPG. <a href="https://www.playlostark.com/en-us/legal" target="_blank" rel="noopener noreferrer">Official game content policy</a>. Conversion values are estimates, not official in-game data.</small>
-</footer></main><script src="bible-connection.js?v=20261210-2"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261214-2"></script><script src="dashboard-extras.js?v=20261210-3"></script><script src="conversion-lab.js?v=20261214-2"></script><script src="planner-utilities.js?v=20261214-1"></script><script src="roster-sync-undo.js?v=20261214-1"></script><script src="app-pwa.js?v=20261214-1"></script><script>
+</footer></main><script src="bible-connection.js?v=20261210-2"></script><script src="roster-backup.js?v=20261210-1"></script><script src="enhancements.js?v=20261214-2"></script><script src="dashboard-extras.js?v=20261210-3"></script><script src="conversion-lab.js?v=20261214-2"></script><script src="planner-utilities.js?v=20261214-1"></script><script src="roster-sync-undo.js?v=20261214-1"></script><script src="app-pwa.js?v=20261214-1"></script><script src="gear-visuals.js?v=20261214-1"></script><script>
 (()=>{'use strict';
 // A link opened from a chat or social network may contain tracking query parameters.
 // Strip those from the browser address bar without a reload, while keeping OAuth
@@ -327,6 +327,7 @@ function render(){
     s.append(editor);
     window.GearDashboard?.decorateCharacter(s,c,{avg,fmt,selectedTarget,plan,names,level,iconForClass});
     window.GearConversionLab?.decorateCharacter(s,c,{avg,fmt,selectedTarget,plan,names,level,iconForClass});
+    window.GearPlannerVisual?.decorateCharacter(s,c,{avg,fmt,selectedTarget,iconForClass});
     root.append(s)
   });
   save();
@@ -446,6 +447,7 @@ function updateRosterNavigator(){
     card.hidden=roster[i]?.name!==activeCharacterName || !!(roster.length&&matching.length===0);
   });
   try{sessionStorage.setItem('gearPlannerActiveCharacter',activeCharacterName)}catch{}
+  window.GearPlannerVisual?.updateSidebar(roster.find(x=>x.name===activeCharacterName),{avg,fmt,selectedTarget,iconForClass});
   refreshFloatingHeader();
 }
 document.querySelectorAll('#roster-filters [data-filter]').forEach(button=>{
