@@ -12,7 +12,7 @@ const GEAR=[
 ["necklace","Necklace","Accessories",1,"separate"],["earring1","Earring I","Accessories",2,"separate"],
 ["earring2","Earring II","Accessories",3,"separate"],["ring1","Ring I","Accessories",4,"separate"],
 ["ring2","Ring II","Accessories",5,"separate"],["bracelet","Bracelet","Accessories",0,"separate"]
-].map(function(a){return {id:a[0],name:a[1],group:a[2],source:a[3],rule:a[4]};});
+].map(function(a){return {id:a[0],name:a[1],group:a[2],source:a[3],rule:a[4],sourceVerified:a[2]!=="Accessories"||a[0]==="bracelet"};});
 function valid(a){return Array.isArray(a)&&a.length===6&&a.every(function(n){return Number.isInteger(n)&&n>=15&&n<=25;});}
 function average(a){return valid(a)?a.reduce(function(t,n,i){return t+CV[n-15]*(i===0?6:2);},0)/16:null;}
 function targetFor(c){
@@ -71,7 +71,7 @@ const STRINGS={
 "Reached current estimate cap":"Límite estimado alcanzado","Open planner":"Abrir planificador",
 "16-slot conversion details":"Detalles de conversión de las 16 piezas",
 "Inspect gear origins, prior honing, special rules and provisional estimates without changing your character.":"Consulta el origen, honing anterior, reglas especiales y estimaciones sin modificar tu personaje.",
-"Select character":"Seleccionar personaje","Official mapping":"Correspondencia oficial","Provisional ilvl":"Ilvl provisional",
+"Select character":"Seleccionar personaje","Official mapping":"Correspondencia oficial","Planner assumption":"Suposición de la calculadora","Assumed source":"Origen supuesto","Provisional ilvl":"Ilvl provisional",
 "Original gear":"Equipo original","Previous honing":"Honing anterior","New slot honing":"Honing del nuevo espacio",
 "New gear ilvl":"Ilvl del nuevo equipo","Refine level":"Nivel de refinamiento","Grade":"Grado",
 "Not calculated":"Sin calcular","From weapon ilvl":"Del ilvl del arma",
@@ -80,6 +80,7 @@ const STRINGS={
 "Existing Vambraces honing carries over separately; it is not the weapon honing.":"El honing anterior de Vambraces se conserva de forma independiente; no es el del arma.",
 "Belt starts honing from scratch; the weapon's honing level does not transfer.":"El cinturón empieza el honing desde cero; no hereda el honing del arma.",
 "New accessory growth: the old weapon or armor honing is not assigned to this slot.":"Crecimiento del nuevo accesorio: el honing anterior del arma o armadura no se asigna a este espacio.",
+"The official announcement does not specify which armor piece converts into this accessory. Displayed slot level is an estimate.":"El anuncio oficial no especifica qué pieza de armadura se convierte en este accesorio. Su ilvl es una estimación.",
 "Not entered":"Sin introducir","Starts fresh":"Empieza de cero","Separate progression":"Progresión independiente",
 "Existing Vambraces honing":"Honing anterior de Vambraces","Unknown":"Desconocido",
 "Existing piece ilvls (optional)":"Ilvl de las piezas originales (opcional)",
@@ -278,10 +279,10 @@ function renderConversion(){
   for(const slot of GEAR.filter(function(x){return x.group===group;})){
    const card=el("article","part2-slot");
    const head=el("div","part2-slot-head");
-   head.append(el("strong","",slot.name),detailPill(T("Official mapping"),"official"));card.append(head);
+   head.append(el("strong","",slot.name),detailPill(T(slot.sourceVerified?"Official mapping":"Planner assumption"),slot.sourceVerified?"official":"provisional"));card.append(head);
    const from=SOURCES[slot.source],level=c.levels[slot.source];
-   const orig=Number(data[String(slot.source)]),mapped=officialConversion(orig);
-   card.append(el("p","part2-from",T("Original gear")+": "+from+" (+"+level+")"));
+   const orig=Number(data[String(slot.source)]),mapped=slot.sourceVerified?officialConversion(orig):null;
+   card.append(el("p","part2-from",T(slot.sourceVerified?"Original gear":"Assumed source")+": "+from+" (+"+level+")"));
    card.append(el("p","part2-from",T("Previous honing")+": "+
     (slot.rule==="vambraces"?(data.vambraces===undefined?T("Unknown"):"+"+data.vambraces):slot.rule==="belt"?"+"+level:
     slot.rule==="separate"?T("Separate progression"):"+"+level)));
@@ -289,6 +290,7 @@ function renderConversion(){
    if(slot.rule==="carry"){honing="+"+level;rule="Same-slot honing carries over.";}
    if(slot.rule==="vambraces"){honing=data.vambraces===undefined?T("Unknown"):"+"+data.vambraces;rule="Existing Vambraces honing carries over separately; it is not the weapon honing.";}
    if(slot.rule==="belt"){honing="+0";rule="Belt starts honing from scratch; the weapon's honing level does not transfer.";}
+   if(!slot.sourceVerified)rule="The official announcement does not specify which armor piece converts into this accessory. Displayed slot level is an estimate.";
    card.append(el("p","",T("New slot honing")+": "+honing));
    const summary=el("div","part2-level-result");
    summary.append(el("span","",T("New gear ilvl")));
