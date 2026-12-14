@@ -184,7 +184,7 @@ const STRINGS={
 "What if?":"¿Y si...?",
 "Actual item level":"Nivel de objeto real"
 };
-function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1")||(String(navigator.language||"en").toLowerCase().startsWith("es")?"es":"en");}catch{return "en";}}
+function localeInitial(){try{return localStorage.getItem("gearPlannerLanguageV1")||"en";}catch{return "en";}}
 let locale=localeInitial()==="es"?"es":"en";const origins=new WeakMap();
 function T(s){return locale==="es"?(STRINGS[s]||s):s;}
 function translateNode(node){
